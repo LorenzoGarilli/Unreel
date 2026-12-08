@@ -4,6 +4,19 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class SavedTimeTest {
+    @Test fun onlyDailyKeysOlderThanThirtyDaysAreStale() {
+        val today = java.time.LocalDate.of(2026, 12, 8)
+        val keys = listOf(
+            "d_2026-12-08_reels", "d_2026-11-08_apps",  // today, exactly 30 days ago: kept
+            "d_2026-11-07_reels", "d_2025-01-01_apps",  // older: dropped
+            "total_reels", "d_bad_key", "sec_per_reel",  // not daily counters: kept
+        )
+        org.junit.Assert.assertEquals(
+            listOf("d_2026-11-07_reels", "d_2025-01-01_apps"),
+            app.unreel.data.staleDayKeys(keys, today),
+        )
+    }
+
     @Test fun reelsAreMultipliedByAverage() {
         assertEquals(0L, savedSeconds(0, 0, 20, 5))
         assertEquals(20L, savedSeconds(1, 0, 20, 5))

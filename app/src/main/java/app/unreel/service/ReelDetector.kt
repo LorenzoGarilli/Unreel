@@ -48,23 +48,23 @@ object ReelDetector {
             val (n, depth) = stack.removeLast()
             visited++
             if (!n.isVisible) continue
+            // Children sit inside their parent's bounds: below a node too small to be a
+            // full-screen viewer nothing can match, so feeds of small items are skipped
+            // whole. This keeps the walk to a handful of nodes instead of thousands.
+            if (coverage(n) < rule.minCoverage) continue
 
             val fullId = n.viewId
             if (fullId != null && rule.idKeywords.isNotEmpty()) {
                 val id = fullId.substringAfter(":id/").lowercase()
-                if (rule.idKeywords.any { it in id } && rule.idExcludes.none { it in id } &&
-                    coverage(n) >= rule.minCoverage
-                ) return Match("id~$id")
+                if (rule.idKeywords.any { it in id } && rule.idExcludes.none { it in id }) return Match("id~$id")
             }
             if (rule.descExact.isNotEmpty()) {
                 val desc = n.contentDescription?.toString()?.trim()?.lowercase()
-                if (desc != null && desc in rule.descExact && coverage(n) >= rule.minCoverage) {
-                    return Match("desc=$desc")
-                }
+                if (desc != null && desc in rule.descExact) return Match("desc=$desc")
             }
             if (rule.descKeywords.isNotEmpty()) {
                 val desc = (n.contentDescription ?: n.text)?.toString()?.lowercase()
-                if (desc != null && rule.descKeywords.any { it in desc } && coverage(n) >= rule.minCoverage) {
+                if (desc != null && rule.descKeywords.any { it in desc }) {
                     return Match("desc~$desc")
                 }
             }

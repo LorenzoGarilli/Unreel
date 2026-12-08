@@ -5,13 +5,7 @@
     <string name="service_summary">Closes Reels, Shorts and other short-video feeds automatically.</string>
     <string name="service_description">Unreel uses the Accessibility service only to recognize when a short-video screen (YouTube Shorts, Instagram Reels…) is opened in the apps you chose, and to close it or block the app. It only looks at those apps, reads screen structure in memory and never collects, stores or shares any personal data.</string>
 
-    <string name="tagline">Stop dumb scrolling.</string>
-    <string name="protection_off_title">Protection is off</string>
-    <string name="protection_off_body">Unreel needs the Accessibility permission to spot short videos and close them.</string>
-    <string name="protection_on_title">Protection active</string>
-    <string name="enable_button">Turn on</string>
     <string name="restricted_hint">Switch greyed out? Open App info → ⋮ menu → “Allow restricted settings”, then try again.</string>
-    <string name="open_app_info">App info</string>
     <string name="stopped_hint">To keep it from happening again: App info → Battery saver → No restrictions, and lock Unreel in recent apps.</string>
     <string name="power_on_title">On</string>
     <string name="power_on_sub">Shorts and Reels close on their own.\nTap to pause.</string>
@@ -43,9 +37,7 @@
 
     <string name="stats_reels">Reels closed</string>
     <string name="stats_apps">Apps blocked</string>
-    <string name="stats_time">Time saved</string>
     <string name="today">Today</string>
-    <string name="total">All time</string>
     <string name="last_7_days">Last 7 days</string>
     <string name="estimate_note">Estimate: reels closed × %1$d s (average time a reel is watched), %2$d min per blocked app. Change it in Settings.</string>
 
@@ -85,10 +77,6 @@
     <string name="back">Back</string>
 
     <string name="show_toast">Show a banner when a reel is closed</string>
-    <plurals name="protection_on_body">
-        <item quantity="one">Watching %1$d app. Nothing leaves your phone.</item>
-        <item quantity="other">Watching %1$d apps. Nothing leaves your phone.</item>
-    </plurals>
     <string name="section_other_apps_count">Not installed (%1$d)</string>
     <string name="mode_free">Free</string>
     <string name="mode_no_reels">No %1$s</string>
@@ -96,20 +84,7 @@
     <string name="state_free">No limits</string>
     <string name="state_no_reels">%1$s close automatically</string>
     <string name="state_blocked">Won’t open</string>
-    <string name="stats_empty_title">Your counter starts here</string>
     <string name="stats_empty_body">Every reel Unreel closes gives you minutes back. The first one will show up here.</string>
-    <plurals name="eq_pages">
-        <item quantity="one">≈ %1$d page of a book</item>
-        <item quantity="other">≈ %1$d pages of a book</item>
-    </plurals>
-    <plurals name="eq_episodes">
-        <item quantity="one">≈ %1$d episode of a series</item>
-        <item quantity="other">≈ %1$d episodes of a series</item>
-    </plurals>
-    <plurals name="eq_films">
-        <item quantity="one">≈ %1$d film</item>
-        <item quantity="other">≈ %1$d films</item>
-    </plurals>
     <string name="banner_title">%1$s closed</string>
     <string name="banner_saved">+%1$s saved · today %2$s</string>
     <string name="estimate_title">How time saved is counted</string>
@@ -136,7 +111,6 @@
     <string name="notif_off_body">Unreel is no longer closing reels. Tap to turn it back on.</string>
     <string name="notif_killed_body">The system stopped Unreel, probably to save battery. Tap to turn it back on, then exclude it from battery optimization.</string>
     <string name="alert_card_title">Tell me if protection turns off</string>
-    <string name="alert_card_body">Android can stop Unreel to save battery. Allow notifications and you’ll know right away.</string>
     <string name="alert_setting_sub">A notification if Unreel is turned off or stopped by the system</string>
     <string name="allow">Allow</string>
     <string name="no_thanks">No thanks</string>

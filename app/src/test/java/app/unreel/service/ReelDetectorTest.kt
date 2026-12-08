@@ -100,6 +100,29 @@ class ReelDetectorTest {
         assertNull(ReelDetector.detect(feed, fb, FB))
     }
 
+    @Test fun deepWalkSkipsSmallSubtrees() {
+        // A long feed of small cards: the walk must not open any of them.
+        var opened = 0
+        class Counting(bounds: Box, val kids: List<UiNode> = emptyList()) : UiNode {
+            override val viewId: String? = null
+            override val text: CharSequence? = null
+            override val contentDescription: CharSequence? = null
+            override val className: CharSequence? = null
+            override val isVisible = true
+            override val bounds = bounds
+            override val childCount get() = kids.size
+            override fun child(i: Int): UiNode { opened++; return kids[i] }
+            // Real nodes resolve ids natively (no child walk); only the deep walk is measured.
+            override fun findById(fullId: String): List<UiNode> = emptyList()
+        }
+        val cards = List(500) { i ->
+            Counting(Box(0, 200 + i * 10, 1080, 400 + i * 10), List(5) { Counting(Box(0, 0, 100, 100)) })
+        }
+        val root = Counting(screen, listOf(Counting(screen, cards)))
+        assertNull(ReelDetector.detect(root, yt, YT))
+        assertEquals(1 + cards.size, opened)  // the list and its 500 cards, none of their 2500 children
+    }
+
     @Test fun dumpHidesLabelsUnlessAsked() {
         val root = Fake(bounds = screen, children = listOf(
             Fake(id(IG, "message_text"), Box(0, 0, 1080, 200), text = "ciao Marco, ci vediamo alle 8"),

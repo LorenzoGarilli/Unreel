@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older. Only settings and counters (unreel.xml) are backed up; state tied
+     to this phone (unreel_device.xml: protection-watch flags, notification prompt) is not. -->
+<full-backup-content>
+    <include domain="sharedpref" path="unreel.xml" />
+</full-backup-content>

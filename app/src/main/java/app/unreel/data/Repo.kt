@@ -64,6 +64,8 @@ data class Stats(
  */
 object Repo {
     private lateinit var prefs: SharedPreferences
+    /** State that belongs to this phone only: excluded from backups (res/xml backup_rules, data_extraction_rules). */
+    private lateinit var device: SharedPreferences
     private val _settings = MutableStateFlow(Settings())
     private val _stats = MutableStateFlow(Stats())
     val settings: StateFlow<Settings> = _settings.asStateFlow()
@@ -75,6 +77,9 @@ object Repo {
     fun init(context: Context) {
         if (::prefs.isInitialized) return
         prefs = context.applicationContext.getSharedPreferences("unreel", Context.MODE_PRIVATE)
+        device = context.applicationContext.getSharedPreferences(DEVICE_PREFS, Context.MODE_PRIVATE)
+        migrateDeviceState()
+        pruneOldDays(LocalDate.now())
         if (!prefs.getBoolean("initialized", false)) {
             // Sensible first-run defaults: block the short-video sections, not whole apps.
             prefs.edit()
@@ -140,21 +145,43 @@ object Repo {
 
     // --- protection watch state (not shown in UI) ---
     /** True once the service has run: from then on, finding it off is worth an alert. */
+    // Kept in [device]: restored onto a new phone they would trigger a false "protection off"
+    // alert and skip the notification permission prompt.
     var expectedOn: Boolean
-        get() = prefs.getBoolean("expected_on", false)
-        set(v) = prefs.edit().putBoolean("expected_on", v).apply()
+        get() = device.getBoolean("expected_on", false)
+        set(v) = device.edit().putBoolean("expected_on", v).apply()
     /** An alert was already shown for the current "off" episode: don't repeat it. */
     var offAlerted: Boolean
-        get() = prefs.getBoolean("off_alerted", false)
-        set(v) = prefs.edit().putBoolean("off_alerted", v).apply()
+        get() = device.getBoolean("off_alerted", false)
+        set(v) = device.edit().putBoolean("off_alerted", v).apply()
     /** Previous check found the service enabled in settings but not running. */
     var suspectDead: Boolean
-        get() = prefs.getBoolean("suspect_dead", false)
-        set(v) = prefs.edit().putBoolean("suspect_dead", v).apply()
+        get() = device.getBoolean("suspect_dead", false)
+        set(v) = device.edit().putBoolean("suspect_dead", v).apply()
     /** The notification permission prompt was already shown once. */
     var notifAsked: Boolean
-        get() = prefs.getBoolean("notif_asked", false)
-        set(v) = prefs.edit().putBoolean("notif_asked", v).apply()
+        get() = device.getBoolean("notif_asked", false)
+        set(v) = device.edit().putBoolean("notif_asked", v).apply()
+
+    /** Versions up to 0.2 kept the device state in the backed-up file: move it once. */
+    private fun migrateDeviceState() {
+        val keys = DEVICE_KEYS.filter { prefs.contains(it) }
+        if (keys.isEmpty()) return
+        val d = device.edit()
+        val p = prefs.edit()
+        keys.forEach { d.putBoolean(it, prefs.getBoolean(it, false)); p.remove(it) }
+        d.commit()  // before removing the originals
+        p.apply()
+    }
+
+    /** Only the last week is shown: daily counters older than [KEEP_DAYS] are dropped. */
+    private fun pruneOldDays(today: LocalDate) {
+        val stale = staleDayKeys(prefs.all.keys, today)
+        if (stale.isEmpty()) return
+        val e = prefs.edit()
+        stale.forEach { e.remove(it) }
+        e.apply()
+    }
 
     /** Sets the mode of an app in one write: free, sections blocked, or whole app blocked. */
     fun setMode(app: TargetApp, mode: Mode) {
@@ -210,6 +237,18 @@ object Repo {
 }
 
 const val DEFAULT_SECONDS_PER_REEL = 20
+const val DEVICE_PREFS = "unreel_device"
+private val DEVICE_KEYS = listOf("expected_on", "off_alerted", "suspect_dead", "notif_asked")
+private const val KEEP_DAYS = 30L
+
+/** Daily counter keys ("d_2026-12-08_reels") older than [KEEP_DAYS] before [today]. */
+fun staleDayKeys(keys: Collection<String>, today: LocalDate): List<String> {
+    val oldest = today.minusDays(KEEP_DAYS)
+    return keys.filter { key ->
+        key.startsWith("d_") &&
+            runCatching { LocalDate.parse(key.substring(2, 12)) }.getOrNull()?.isBefore(oldest) == true
+    }
+}
 
 /** Time saved: each closed reel is worth the average watch time, each blocked app launch its minutes. */
 fun savedSeconds(reels: Int, apps: Int, secondsPerReel: Int, minutesPerApp: Int): Long =

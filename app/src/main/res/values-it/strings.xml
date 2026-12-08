@@ -4,13 +4,7 @@
     <string name="service_summary">Chiude automaticamente Reel, Shorts e altri feed di video brevi.</string>
     <string name="service_description">Unreel usa il servizio di Accessibilità solo per riconoscere quando si apre una schermata di video brevi (YouTube Shorts, Instagram Reels…) nelle app che hai scelto, e chiuderla o bloccare l’app. Osserva solo quelle app, legge la struttura dello schermo in memoria e non raccoglie, salva o condivide alcun dato personale.</string>
 
-    <string name="tagline">Basta scrolling a vuoto.</string>
-    <string name="protection_off_title">Protezione disattivata</string>
-    <string name="protection_off_body">Unreel ha bisogno del permesso di Accessibilità per riconoscere i video brevi e chiuderli.</string>
-    <string name="protection_on_title">Protezione attiva</string>
-    <string name="enable_button">Attiva</string>
     <string name="restricted_hint">Interruttore grigio? Apri Info app → menu ⋮ → “Consenti impostazioni con limitazioni”, poi riprova.</string>
-    <string name="open_app_info">Info app</string>
     <string name="stopped_hint">Per evitarlo: Info app → Risparmio batteria → Nessuna restrizione, e blocca Unreel nelle app recenti.</string>
     <string name="power_on_title">Attivo</string>
     <string name="power_on_sub">Shorts e Reels si chiudono da soli.\nTocca per mettere in pausa.</string>
@@ -29,6 +23,7 @@
     <string name="today_none">Ancora nessun reel bloccato</string>
     <plurals name="today_summary">
         <item quantity="one">%1$d reel bloccato · %2$s risparmiati</item>
+        <item quantity="many">%1$d reel bloccati · %2$s risparmiati</item>
         <item quantity="other">%1$d reel bloccati · %2$s risparmiati</item>
     </plurals>
     <string name="notif_row">Avvisami se Unreel si ferma</string>
@@ -42,9 +37,7 @@
 
     <string name="stats_reels">Reel chiusi</string>
     <string name="stats_apps">App bloccate</string>
-    <string name="stats_time">Tempo risparmiato</string>
     <string name="today">Oggi</string>
-    <string name="total">Totale</string>
     <string name="last_7_days">Ultimi 7 giorni</string>
     <string name="estimate_note">Stima: reel chiusi × %1$d s (durata media di un reel guardato), %2$d min per app bloccata. Puoi cambiarla nelle Impostazioni.</string>
 
@@ -83,10 +76,6 @@
     <string name="back">Indietro</string>
 
     <string name="show_toast">Mostra un banner quando un reel viene chiuso</string>
-    <plurals name="protection_on_body">
-        <item quantity="one">%1$d app sotto controllo. Nessun dato lascia il telefono.</item>
-        <item quantity="other">%1$d app sotto controllo. Nessun dato lascia il telefono.</item>
-    </plurals>
     <string name="section_other_apps_count">Non installate (%1$d)</string>
     <string name="mode_free">Libera</string>
     <string name="mode_no_reels">Senza %1$s</string>
@@ -94,20 +83,7 @@
     <string name="state_free">Nessun limite</string>
     <string name="state_no_reels">%1$s chiusi in automatico</string>
     <string name="state_blocked">Non si apre</string>
-    <string name="stats_empty_title">Il tuo contatore parte da qui</string>
     <string name="stats_empty_body">Ogni reel chiuso da Unreel ti restituisce minuti. Il primo comparirà qui.</string>
-    <plurals name="eq_pages">
-        <item quantity="one">≈ %1$d pagina di un libro</item>
-        <item quantity="other">≈ %1$d pagine di un libro</item>
-    </plurals>
-    <plurals name="eq_episodes">
-        <item quantity="one">≈ %1$d episodio di una serie</item>
-        <item quantity="other">≈ %1$d episodi di una serie</item>
-    </plurals>
-    <plurals name="eq_films">
-        <item quantity="one">≈ %1$d film</item>
-        <item quantity="other">≈ %1$d film</item>
-    </plurals>
     <string name="banner_title">%1$s chiuso</string>
     <string name="banner_saved">+%1$s risparmiati · oggi %2$s</string>
     <string name="estimate_title">Come si conta il tempo risparmiato</string>
@@ -134,7 +110,6 @@
     <string name="notif_off_body">Unreel non sta più chiudendo i reel. Tocca per riattivarla.</string>
     <string name="notif_killed_body">Il sistema ha fermato Unreel, probabilmente per risparmiare batteria. Tocca per riattivarla, poi escludila dall’ottimizzazione della batteria.</string>
     <string name="alert_card_title">Avvisami se la protezione si spegne</string>
-    <string name="alert_card_body">Android può fermare Unreel per risparmiare batteria. Consenti le notifiche e lo saprai subito.</string>
     <string name="alert_setting_sub">Una notifica se Unreel viene disattivata o fermata dal sistema</string>
     <string name="allow">Consenti</string>
     <string name="no_thanks">No grazie</string>
