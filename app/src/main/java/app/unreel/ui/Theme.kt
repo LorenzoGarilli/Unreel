@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.graphics.drawable.toBitmap
+import app.unreel.data.Oem
 import app.unreel.data.TargetApp
 import app.unreel.service.UnreelAccessibilityService
 
@@ -74,6 +75,52 @@ object Sys {
     fun openBatterySettings(ctx: Context) {
         val intent = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         try { ctx.startActivity(intent) } catch (_: Exception) { openAppInfo(ctx) }
+    }
+
+    /** This phone's maker, for the reliability guide. */
+    val oem: Oem get() = Oem.of(android.os.Build.MANUFACTURER ?: "", android.os.Build.BRAND ?: "")
+
+    /** Whether Android already exempts Unreel from battery optimization (no permission needed). */
+    fun ignoresBatteryOptimizations(ctx: Context): Boolean =
+        ctx.getSystemService(android.os.PowerManager::class.java)?.isIgnoringBatteryOptimizations(ctx.packageName) == true
+
+    /**
+     * Where the battery setting lives. On the known makers the setting that matters ("No
+     * restrictions" / "Unrestricted") is inside App info, not in Android's optimization list.
+     */
+    fun openBatteryStep(ctx: Context, oem: Oem) {
+        if (oem == Oem.OTHER) openBatterySettings(ctx) else openAppInfo(ctx)
+    }
+
+    /** The maker's autostart manager; falls back to App info when the screen moved. */
+    fun openAutostart(ctx: Context, oem: Oem) {
+        val candidates = when (oem) {
+            Oem.XIAOMI -> listOf("com.miui.securitycenter/com.miui.permcenter.autostart.AutoStartManagementActivity")
+            Oem.HUAWEI -> listOf(
+                "com.huawei.systemmanager/.startupmgr.ui.StartupNormalAppListActivity",
+                "com.huawei.systemmanager/.optimize.process.ProtectActivity",
+            )
+            Oem.OPPO -> listOf(
+                "com.coloros.safecenter/.permission.startup.StartupAppListActivity",
+                "com.coloros.safecenter/.startupapp.StartupAppListActivity",
+                "com.oppo.safe/.permission.startup.StartupAppListActivity",
+            )
+            Oem.VIVO -> listOf(
+                "com.vivo.permissionmanager/.activity.BgStartUpManagerActivity",
+                "com.iqoo.secure/.ui.phoneoptimize.BgStartUpManager",
+            )
+            else -> emptyList()
+        }
+        for (c in candidates) {
+            val component = ComponentName.unflattenFromString(c) ?: continue
+            try {
+                ctx.startActivity(Intent().setComponent(component).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                return
+            } catch (_: Exception) {
+                // Not on this version of the maker's OS: try the next one.
+            }
+        }
+        openAppInfo(ctx)
     }
 
     fun openAppInfo(ctx: Context) {

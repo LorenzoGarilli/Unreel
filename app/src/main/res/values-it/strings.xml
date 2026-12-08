@@ -5,7 +5,6 @@
     <string name="service_description">Unreel usa il servizio di Accessibilità solo per riconoscere quando si apre una schermata di video brevi (YouTube Shorts, Instagram Reels…) nelle app che hai scelto, e chiuderla o bloccare l’app. Osserva solo quelle app, legge la struttura dello schermo in memoria e non raccoglie, salva o condivide alcun dato personale.</string>
 
     <string name="restricted_hint">Interruttore grigio? Apri Info app → menu ⋮ → “Consenti impostazioni con limitazioni”, poi riprova.</string>
-    <string name="stopped_hint">Per evitarlo: Info app → Risparmio batteria → Nessuna restrizione, e blocca Unreel nelle app recenti.</string>
     <string name="power_on_title">Attivo</string>
     <string name="power_on_sub">Shorts e Reels si chiudono da soli.\nTocca per mettere in pausa.</string>
     <string name="power_paused_title">In pausa</string>
@@ -112,6 +111,19 @@
     <string name="alert_setting_sub">Una notifica se Unreel viene disattivata o fermata dal sistema</string>
     <string name="allow">Consenti</string>
     <string name="no_thanks">No grazie</string>
-    <string name="battery_title">Ottimizzazione batteria</string>
-    <string name="battery_sub">Escludi Unreel così il sistema non la ferma</string>
+    <string name="open">Apri</string>
+    <string name="reliability_title">Tieni Unreel sempre attivo</string>
+    <string name="reliability_sub">Batteria, avvio automatico e app recenti</string>
+    <string name="reliability_row">Evita che il telefono fermi Unreel</string>
+    <string name="reliability_intro">Per risparmiare batteria, i telefoni %1$s possono chiudere Unreel in background: da quel momento i reel non vengono più bloccati. Bastano queste impostazioni, una volta sola.</string>
+    <string name="reliability_intro_generic">Alcuni telefoni chiudono le app in background per risparmiare batteria. Con questa impostazione Unreel resta sempre attivo.</string>
+    <string name="step_battery_title">Batteria senza restrizioni</string>
+    <string name="step_battery_desc">In Info app tocca Batteria (o Risparmio batteria) e scegli Nessuna restrizione.</string>
+    <string name="step_battery_desc_list">Cerca Unreel nell’elenco e scegli Non ottimizzare.</string>
+    <string name="step_battery_done">Fatto: Android non limita Unreel.</string>
+    <string name="step_autostart_title">Avvio automatico</string>
+    <string name="step_autostart_desc">Attiva Unreel nell’elenco, così riparte da solo dopo un riavvio o una pulizia della memoria.</string>
+    <string name="step_lock_title">Blocca nelle app recenti</string>
+    <string name="step_lock_desc">Apri le app recenti, tieni premuta la scheda di Unreel e tocca il lucchetto. Così “Pulisci tutto” non la chiude.</string>
+    <string name="reliability_done_button">Ho fatto</string>
 </resources>

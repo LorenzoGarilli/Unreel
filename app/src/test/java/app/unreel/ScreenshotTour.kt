@@ -10,7 +10,7 @@ import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.test.espresso.Espresso
 import app.unreel.service.UnreelAccessibilityService
 import androidx.compose.ui.test.performScrollToIndex
@@ -66,6 +66,8 @@ class ScreenshotTour {
     @Test
     fun tour() {
         Locale.setDefault(Locale.ITALY)
+        // Like the test phone: shows the "keep Unreel running" row and the Xiaomi guide.
+        org.robolectric.shadows.ShadowBuild.setManufacturer("Xiaomi")
         install("com.google.android.youtube", "com.instagram.android", "com.zhiliaoapp.musically", "com.facebook.katana")
         Repo.init(ctx)
 
@@ -115,7 +117,8 @@ class ScreenshotTour {
         shot("03c_home_paused")
         compose.mainClock.autoAdvance = true
         compose.onNodeWithContentDescription("In pausa", substring = true).performClick()
-        compose.onNodeWithText("Non installate (4)").performScrollTo().performClick()
+        compose.onNode(hasScrollAction()).performScrollToNode(androidx.compose.ui.test.hasText("Non installate (4)"))
+        compose.onNodeWithText("Non installate (4)").performClick()
         compose.onNode(hasScrollAction()).performScrollToIndex(10)
         shot("04_apps_more")
 
@@ -129,6 +132,9 @@ class ScreenshotTour {
 
         compose.onNodeWithContentDescription("Impostazioni").performClick()
         shot("06_settings")
+        compose.onNodeWithText("Tieni Unreel sempre attivo").performClick()
+        shot("06b_reliability")
+        Espresso.pressBack()
 
         Diagnostics.log("18:42:07 YouTube: Shorts closed (id=reel_recycler)")
         Diagnostics.log("18:45:31 Instagram: Reels closed (id=clips_viewer_view_pager)")

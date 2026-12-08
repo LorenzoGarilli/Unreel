@@ -37,6 +37,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Settings
@@ -99,6 +101,7 @@ fun HomeScreen(
     onSettings: () -> Unit,
     onStats: () -> Unit,
     onApp: (String) -> Unit,
+    onReliability: () -> Unit,
 ) {
     val ctx = LocalContext.current
     val settings by Repo.settings.collectAsState()
@@ -131,6 +134,7 @@ fun HomeScreen(
     val installed = rows.filter { it.pkg != null }
     val missing = rows.filter { it.pkg == null }
     var showDisclosure by remember { mutableStateOf(false) }
+    var guideDone by remember(resumeTick) { mutableStateOf(Repo.reliabilityDone) }
     var showMissing by rememberSaveable { mutableStateOf(false) }
     var notifGranted by remember(resumeTick) { mutableStateOf(Sys.canNotify(ctx)) }
     val askNotif = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -160,6 +164,17 @@ fun HomeScreen(
             )
         }
         item { TodayRow(stats.today, onStats) }
+        // On phones known to kill background services, suggest the guide once; after the service
+        // was actually killed, always.
+        if (power == Power.STOPPED || (enabled && Sys.oem.aggressive && !guideDone)) {
+            item {
+                ReliabilityRow(
+                    urgent = power == Power.STOPPED,
+                    onOpen = onReliability,
+                    onDismiss = { Repo.reliabilityDone = true; guideDone = true },
+                )
+            }
+        }
         if (enabled && settings.alertWhenOff && !notifGranted) {
             item {
                 NotifRow(
@@ -325,7 +340,6 @@ private fun PowerButton(power: Power, pausedUntil: Long, now: Long, onClick: () 
         Text(subtitle, color = TextDim, fontSize = 14.sp, textAlign = TextAlign.Center)
         val hint = when (power) {
             Power.OFF -> R.string.restricted_hint
-            Power.STOPPED -> R.string.stopped_hint
             else -> null
         }
         if (hint != null) {
@@ -391,6 +405,31 @@ private fun NotifRow(onAllow: () -> Unit, onDismiss: () -> Unit) {
         TextButton(onClick = onAllow) { Text(stringResource(R.string.allow), color = Brand) }
         IconButton(onClick = onDismiss) {
             Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.no_thanks), tint = TextDim, modifier = Modifier.size(18.dp))
+        }
+    }
+}
+
+/** Opens the "keep Unreel running" guide. Not dismissible while the service is actually stopped. */
+@Composable
+private fun ReliabilityRow(urgent: Boolean, onOpen: () -> Unit, onDismiss: () -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Surface1)
+            .clickable(onClick = onOpen)
+            .padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp).height(48.dp),
+    ) {
+        Icon(
+            if (urgent) Icons.Filled.Warning else Icons.Filled.Info, null,
+            tint = if (urgent) Brand else TextDim, modifier = Modifier.size(18.dp),
+        )
+        Spacer(Modifier.width(10.dp))
+        Text(stringResource(R.string.reliability_row), fontSize = 14.sp, modifier = Modifier.weight(1f))
+        if (urgent) {
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = TextDim, modifier = Modifier.padding(end = 12.dp))
+        } else {
+            IconButton(onClick = onDismiss) {
+                Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.no_thanks), tint = TextDim, modifier = Modifier.size(18.dp))
+            }
         }
     }
 }

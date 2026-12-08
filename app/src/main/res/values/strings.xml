@@ -6,7 +6,6 @@
     <string name="service_description">Unreel uses the Accessibility service only to recognize when a short-video screen (YouTube Shorts, Instagram Reels…) is opened in the apps you chose, and to close it or block the app. It only looks at those apps, reads screen structure in memory and never collects, stores or shares any personal data.</string>
 
     <string name="restricted_hint">Switch greyed out? Open App info → ⋮ menu → “Allow restricted settings”, then try again.</string>
-    <string name="stopped_hint">To keep it from happening again: App info → Battery saver → No restrictions, and lock Unreel in recent apps.</string>
     <string name="power_on_title">On</string>
     <string name="power_on_sub">Shorts and Reels close on their own.\nTap to pause.</string>
     <string name="power_paused_title">Paused</string>
@@ -113,6 +112,19 @@
     <string name="alert_setting_sub">A notification if Unreel is turned off or stopped by the system</string>
     <string name="allow">Allow</string>
     <string name="no_thanks">No thanks</string>
-    <string name="battery_title">Battery optimization</string>
-    <string name="battery_sub">Exclude Unreel so the system doesn’t stop it</string>
+    <string name="open">Open</string>
+    <string name="reliability_title">Keep Unreel running</string>
+    <string name="reliability_sub">Battery, autostart and recent apps</string>
+    <string name="reliability_row">Stop your phone from closing Unreel</string>
+    <string name="reliability_intro">To save battery, %1$s phones can close Unreel in the background, and from then on reels are no longer blocked. These settings fix it, once.</string>
+    <string name="reliability_intro_generic">Some phones close background apps to save battery. With this setting Unreel always stays on.</string>
+    <string name="step_battery_title">Unrestricted battery</string>
+    <string name="step_battery_desc">In App info tap Battery (or Battery saver) and choose No restrictions.</string>
+    <string name="step_battery_desc_list">Find Unreel in the list and choose Don’t optimize.</string>
+    <string name="step_battery_done">Done: Android doesn’t restrict Unreel.</string>
+    <string name="step_autostart_title">Autostart</string>
+    <string name="step_autostart_desc">Turn Unreel on in the list, so it restarts by itself after a reboot or a memory clean-up.</string>
+    <string name="step_lock_title">Lock it in recent apps</string>
+    <string name="step_lock_desc">Open recent apps, long-press Unreel’s card and tap the lock. Then “Clear all” won’t close it.</string>
+    <string name="reliability_done_button">Done</string>
 </resources>

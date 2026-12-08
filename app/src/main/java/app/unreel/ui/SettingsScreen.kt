@@ -50,7 +50,7 @@ private val sliderColors @Composable get() = SliderDefaults.colors(
 )
 
 @Composable
-fun SettingsScreen(onBack: () -> Unit, onDiagnostics: () -> Unit) {
+fun SettingsScreen(onBack: () -> Unit, onDiagnostics: () -> Unit, onReliability: () -> Unit) {
     val s by Repo.settings.collectAsState()
     val ctx = LocalContext.current
     var confirmReset by remember { mutableStateOf(false) }
@@ -82,11 +82,11 @@ fun SettingsScreen(onBack: () -> Unit, onDiagnostics: () -> Unit) {
             )
         }
         Spacer(Modifier.height(12.dp))
-        Card(modifier = Modifier.clickable { Sys.openBatterySettings(ctx) }) {
+        Card(modifier = Modifier.clickable(onClick = onReliability)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.battery_title))
-                    Text(stringResource(R.string.battery_sub), color = TextDim, fontSize = 13.sp)
+                    Text(stringResource(R.string.reliability_title))
+                    Text(stringResource(R.string.reliability_sub), color = TextDim, fontSize = 13.sp)
                 }
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = TextDim)
             }

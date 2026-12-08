@@ -163,6 +163,11 @@ object Repo {
         get() = device.getBoolean("notif_asked", false)
         set(v) = device.edit().putBoolean("notif_asked", v).apply()
 
+    /** The user went through (or dismissed) the "keep Unreel running" guide on this phone. */
+    var reliabilityDone: Boolean
+        get() = device.getBoolean("reliability_done", false)
+        set(v) = device.edit().putBoolean("reliability_done", v).apply()
+
     /** Versions up to 0.2 kept the device state in the backed-up file: move it once. */
     private fun migrateDeviceState() {
         val keys = DEVICE_KEYS.filter { prefs.contains(it) }
