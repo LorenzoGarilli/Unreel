@@ -4,13 +4,11 @@
     <string name="service_label">Unreel – reel blocker</string>
     <string name="service_summary">Closes Reels, Shorts and other short-video feeds automatically.</string>
     <string name="service_description">Unreel uses the Accessibility service only to recognize when a short-video screen (YouTube Shorts, Instagram Reels…) is opened in the apps you chose, and to close it or block the app. It only looks at those apps, reads screen structure in memory and never collects, stores or shares any personal data.</string>
-    <string name="toast_reel_blocked">%1$s closed · +%2$s saved</string>
 
     <string name="tagline">Stop dumb scrolling.</string>
     <string name="protection_off_title">Protection is off</string>
     <string name="protection_off_body">Unreel needs the Accessibility permission to spot short videos and close them.</string>
     <string name="protection_on_title">Protection active</string>
-    <string name="protection_on_body">Watching %1$d apps. Nothing leaves your phone.</string>
     <string name="enable_button">Turn on</string>
     <string name="restricted_hint">Switch greyed out? Open App info → ⋮ menu → “Allow restricted settings”, then try again.</string>
     <string name="open_app_info">App info</string>
@@ -24,17 +22,12 @@
     <string name="estimate_note">Estimate: %1$d min per reel, %2$d min per blocked app. Change it in Settings.</string>
 
     <string name="section_apps">Your apps</string>
-    <string name="section_other_apps">Not installed</string>
-    <string name="block_section">Block %1$s</string>
-    <string name="block_app">Block whole app</string>
     <string name="whole_app_feed">The whole app is a short-video feed</string>
     <string name="beta" translatable="false">beta</string>
-    <string name="app_blocked_badge">Blocked</string>
 
     <string name="settings">Settings</string>
     <string name="minutes_per_reel">Minutes saved per closed reel: %1$d</string>
     <string name="minutes_per_app">Minutes saved per blocked app: %1$d</string>
-    <string name="show_toast">Show a notice when a reel is closed</string>
     <string name="diagnostics">Diagnostics</string>
     <string name="diagnostics_sub">Help improve detection when an app changes</string>
     <string name="reset_stats">Reset counters</string>
@@ -62,4 +55,52 @@
     <string name="diag_not_detected">No reel detected</string>
     <string name="diag_log">Recent events</string>
     <string name="back">Back</string>
+
+    <string name="show_toast">Show a banner when a reel is closed</string>
+    <plurals name="protection_on_body">
+        <item quantity="one">Watching %1$d app. Nothing leaves your phone.</item>
+        <item quantity="other">Watching %1$d apps. Nothing leaves your phone.</item>
+    </plurals>
+    <string name="section_other_apps_count">Not installed (%1$d)</string>
+    <string name="mode_free">Free</string>
+    <string name="mode_no_reels">No %1$s</string>
+    <string name="mode_blocked">Blocked</string>
+    <string name="state_free">No limits</string>
+    <string name="state_no_reels">%1$s close automatically</string>
+    <string name="state_blocked">Won’t open</string>
+    <string name="stats_empty_title">Your counter starts here</string>
+    <string name="stats_empty_body">Every reel Unreel closes gives you minutes back. The first one will show up here.</string>
+    <plurals name="eq_pages">
+        <item quantity="one">≈ %1$d page of a book</item>
+        <item quantity="other">≈ %1$d pages of a book</item>
+    </plurals>
+    <plurals name="eq_episodes">
+        <item quantity="one">≈ %1$d episode of a series</item>
+        <item quantity="other">≈ %1$d episodes of a series</item>
+    </plurals>
+    <plurals name="eq_films">
+        <item quantity="one">≈ %1$d film</item>
+        <item quantity="other">≈ %1$d films</item>
+    </plurals>
+    <string name="banner_title">%1$s closed</string>
+    <string name="banner_saved">+%1$s saved · today %2$s</string>
+    <string name="banner_saved_today">Today %1$s saved</string>
+    <string name="estimate_title">How time saved is counted</string>
+    <string name="estimate_help">Each block is worth the minutes below. Reopening right away only adds the time that actually passed, so the total stays honest.</string>
+    <string name="diag_labels">Include on-screen labels</string>
+    <string name="diag_labels_sub">Can contain names or messages. Turn on only if asked.</string>
+    <string name="skip">Skip</string>
+    <string name="next">Next</string>
+    <string name="later">Later</string>
+    <string name="ob_start">Turn on protection</string>
+    <string name="ob1_title">Get your time back</string>
+    <string name="ob1_body">Unreel closes Reels and Shorts the moment they open, so one video never turns into an hour.</string>
+    <string name="ob1_art_caption">won back today</string>
+    <string name="ob2_title">You decide, app by app</string>
+    <string name="ob2_body">Keep an app free, remove only its short videos, or block it completely.</string>
+    <string name="ob3_title">One permission, zero data</string>
+    <string name="ob3_body">Unreel needs Android’s Accessibility permission to see when a reel opens.</string>
+    <string name="ob3_point1">Only the apps you choose</string>
+    <string name="ob3_point2">Analysed on your phone, in memory</string>
+    <string name="ob3_point3">No account, no ads, nothing sent</string>
 </resources>

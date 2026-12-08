@@ -1,7 +1,5 @@
 package app.unreel.service
 
-import android.graphics.Rect
-import android.view.accessibility.AccessibilityNodeInfo
 import app.unreel.data.TargetApp
 
 /** Why the detector decided a reel is on screen (shown in diagnostics). */
@@ -19,43 +17,39 @@ object ReelDetector {
     private const val MAX_NODES = 2500
     private const val MAX_DEPTH = 60
 
-    fun detect(root: AccessibilityNodeInfo, app: TargetApp, pkg: String): Match? {
+    /**
+     * @param deep also walk the whole tree for keyword matches. The exact-id fast path is cheap
+     *        and runs every time; the walk is throttled by the caller to save battery while a
+     *        video is playing and the app fires content changes continuously.
+     */
+    fun detect(root: UiNode, app: TargetApp, pkg: String, deep: Boolean = true): Match? {
         val rule = app.rule
-        val window = Rect().also { root.getBoundsInScreen(it) }
-        val windowArea = window.width().toLong() * window.height()
+        val window = root.bounds
+        val windowArea = window.area
         if (windowArea <= 0) return null
 
-        fun coverage(n: AccessibilityNodeInfo): Float {
-            val r = Rect()
-            n.getBoundsInScreen(r)
-            if (!r.intersect(window)) return 0f
-            return (r.width().toLong() * r.height()).toFloat() / windowArea
-        }
+        fun coverage(n: UiNode): Float =
+            (n.bounds.intersect(window)?.area ?: 0L).toFloat() / windowArea
 
         // 1) Fast path: exact ids, resolved natively by the framework.
         for (id in rule.viewIds) {
-            val nodes = try {
-                root.findAccessibilityNodeInfosByViewId("$pkg:id/$id")
-            } catch (_: Exception) {
-                emptyList()
-            }
-            for (n in nodes) {
-                if (n.isVisibleToUser && coverage(n) >= rule.minCoverage) return Match("id=$id")
+            for (n in root.findById("$pkg:id/$id")) {
+                if (n.isVisible && coverage(n) >= rule.minCoverage) return Match("id=$id")
             }
         }
 
-        if (rule.idKeywords.isEmpty() && rule.descKeywords.isEmpty()) return null
+        if (!deep || (rule.idKeywords.isEmpty() && rule.descKeywords.isEmpty())) return null
 
         // 2) Fallback: walk the tree looking for keyword ids / descriptions on a large node.
         var visited = 0
-        val stack = ArrayDeque<Pair<AccessibilityNodeInfo, Int>>()
+        val stack = ArrayDeque<Pair<UiNode, Int>>()
         stack.addLast(root to 0)
         while (stack.isNotEmpty() && visited < MAX_NODES) {
             val (n, depth) = stack.removeLast()
             visited++
-            if (!n.isVisibleToUser) continue
+            if (!n.isVisible) continue
 
-            val fullId = n.viewIdResourceName
+            val fullId = n.viewId
             if (fullId != null && rule.idKeywords.isNotEmpty()) {
                 val id = fullId.substringAfter(":id/").lowercase()
                 if (rule.idKeywords.any { it in id } && rule.idExcludes.none { it in id } &&
@@ -70,45 +64,42 @@ object ReelDetector {
             }
 
             if (depth < MAX_DEPTH) {
-                for (i in 0 until n.childCount) {
-                    n.getChild(i)?.let { stack.addLast(it to depth + 1) }
-                }
+                for (i in 0 until n.childCount) n.child(i)?.let { stack.addLast(it to depth + 1) }
             }
         }
         return null
     }
 
     /**
-     * Human-readable dump of the visible, identifiable nodes of a window. Used by the
-     * diagnostics screen so users can send it and detection rules can be tuned quickly when an
-     * app changes its layout.
+     * Readable dump of the visible, identifiable nodes of a window, for the diagnostics report.
+     * By default it contains only structure (class, resource id, screen coverage): on-screen
+     * texts can hold usernames or messages, so labels are included only on explicit request.
      */
-    fun dump(root: AccessibilityNodeInfo, maxLines: Int = 250): List<String> {
-        val window = Rect().also { root.getBoundsInScreen(it) }
-        val windowArea = (window.width().toLong() * window.height()).coerceAtLeast(1)
+    fun dump(root: UiNode, includeLabels: Boolean = false, maxLines: Int = 250): List<String> {
+        val window = root.bounds
+        val windowArea = window.area.coerceAtLeast(1)
         val out = ArrayList<String>()
         var visited = 0
-        val stack = ArrayDeque<Pair<AccessibilityNodeInfo, Int>>()
+        val stack = ArrayDeque<Pair<UiNode, Int>>()
         stack.addLast(root to 0)
         while (stack.isNotEmpty() && visited < MAX_NODES && out.size < maxLines) {
             val (n, depth) = stack.removeLast()
             visited++
-            if (!n.isVisibleToUser) continue
-            val id = n.viewIdResourceName?.substringAfter(":id/")
-            val desc = (n.contentDescription ?: n.text)?.toString()?.take(60)?.replace('\n', ' ')
-            if (id != null || desc != null) {
-                val r = Rect().also { n.getBoundsInScreen(it) }
-                val cov = if (r.intersect(window)) r.width().toLong() * r.height() * 100 / windowArea else 0
+            if (!n.isVisible) continue
+            val id = n.viewId?.substringAfter(":id/")
+            val label = if (includeLabels) {
+                (n.contentDescription ?: n.text)?.toString()?.take(40)?.replace('\n', ' ')
+            } else null
+            if (id != null || label != null) {
+                val cov = (n.bounds.intersect(window)?.area ?: 0L) * 100 / windowArea
                 val cls = n.className?.toString()?.substringAfterLast('.') ?: "?"
-                out += "${"  ".repeat(depth.coerceAtMost(12))}$cls" +
+                out += "  ".repeat(depth.coerceAtMost(12)) + cls +
                     (id?.let { " #$it" } ?: "") +
-                    (desc?.let { " \"$it\"" } ?: "") +
-                    " ${cov}%"
+                    (label?.let { " \"$it\"" } ?: "") +
+                    " $cov%"
             }
             if (depth < MAX_DEPTH) {
-                for (i in n.childCount - 1 downTo 0) {
-                    n.getChild(i)?.let { stack.addLast(it to depth + 1) }
-                }
+                for (i in n.childCount - 1 downTo 0) n.child(i)?.let { stack.addLast(it to depth + 1) }
             }
         }
         return out

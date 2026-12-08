@@ -18,7 +18,10 @@ import app.unreel.service.Diagnostics
 import app.unreel.service.Snapshot
 import app.unreel.ui.BlockedActivity
 import app.unreel.ui.MainActivity
+import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
+import app.unreel.service.Banner
+import org.robolectric.Robolectric
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -63,8 +66,16 @@ class ScreenshotTour {
         install("com.google.android.youtube", "com.instagram.android", "com.zhiliaoapp.musically", "com.facebook.katana")
         Repo.init(ctx)
 
-        // 1) First launch: protection off, counters at zero.
+        // 0) Onboarding on first launch.
         var scenario = ActivityScenario.launch(MainActivity::class.java)
+        shot("00a_onboarding")
+        compose.onNodeWithText("Avanti").performClick()
+        shot("00b_onboarding")
+        compose.onNodeWithText("Avanti").performClick()
+        shot("00c_onboarding")
+        compose.onNodeWithText("Più tardi").performClick()
+
+        // 1) Protection off, counters at zero.
         shot("01_home_off")
         compose.onNodeWithText("Attiva").performClick()
         shot("02_disclosure")
@@ -93,7 +104,8 @@ class ScreenshotTour {
         shot("03_home_on")
         compose.onNode(hasScrollAction()).performScrollToIndex(4)
         shot("04_apps")
-        compose.onNode(hasScrollAction()).performScrollToIndex(9)
+        compose.onNodeWithText("Non installate (4)").performClick()
+        compose.onNode(hasScrollAction()).performScrollToIndex(8)
         shot("05_apps_more")
 
         compose.onNode(hasScrollAction()).performScrollToIndex(0)
@@ -124,5 +136,23 @@ class ScreenshotTour {
             Intent(ctx, BlockedActivity::class.java).putExtra(BlockedActivity.EXTRA_APP_ID, "instagram"),
         )
         shot("08_blocked")
+    }
+
+    @Test
+    fun banner() {
+        Locale.setDefault(Locale.ITALY)
+        val activity = Robolectric.buildActivity(android.app.Activity::class.java).setup().get()
+        val frame = android.widget.FrameLayout(activity).apply {
+            setBackgroundColor(android.graphics.Color.parseColor("#26303A"))
+            setPadding(40, 60, 40, 60)
+        }
+        val v = Banner(activity).buildView("Shorts chiuso", "+3 min risparmiati · oggi 46 min")
+        frame.addView(v, android.widget.FrameLayout.LayoutParams(
+            android.widget.FrameLayout.LayoutParams.WRAP_CONTENT, android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
+            android.view.Gravity.CENTER,
+        ))
+        activity.setContentView(frame)
+        shadowOf(android.os.Looper.getMainLooper()).idle()
+        frame.captureRoboImage("$out/09_banner.png")
     }
 }

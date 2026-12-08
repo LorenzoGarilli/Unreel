@@ -3,13 +3,11 @@
     <string name="service_label">Unreel – blocco reel</string>
     <string name="service_summary">Chiude automaticamente Reel, Shorts e altri feed di video brevi.</string>
     <string name="service_description">Unreel usa il servizio di Accessibilità solo per riconoscere quando si apre una schermata di video brevi (YouTube Shorts, Instagram Reels…) nelle app che hai scelto, e chiuderla o bloccare l’app. Osserva solo quelle app, legge la struttura dello schermo in memoria e non raccoglie, salva o condivide alcun dato personale.</string>
-    <string name="toast_reel_blocked">%1$s chiuso · +%2$s risparmiati</string>
 
     <string name="tagline">Basta scrolling a vuoto.</string>
     <string name="protection_off_title">Protezione disattivata</string>
     <string name="protection_off_body">Unreel ha bisogno del permesso di Accessibilità per riconoscere i video brevi e chiuderli.</string>
     <string name="protection_on_title">Protezione attiva</string>
-    <string name="protection_on_body">%1$d app sotto controllo. Nessun dato lascia il telefono.</string>
     <string name="enable_button">Attiva</string>
     <string name="restricted_hint">Interruttore grigio? Apri Info app → menu ⋮ → “Consenti impostazioni con limitazioni”, poi riprova.</string>
     <string name="open_app_info">Info app</string>
@@ -23,16 +21,11 @@
     <string name="estimate_note">Stima: %1$d min per reel, %2$d min per app bloccata. Puoi cambiarla nelle Impostazioni.</string>
 
     <string name="section_apps">Le tue app</string>
-    <string name="section_other_apps">Non installate</string>
-    <string name="block_section">Blocca %1$s</string>
-    <string name="block_app">Blocca l’intera app</string>
     <string name="whole_app_feed">L’intera app è un feed di video brevi</string>
-    <string name="app_blocked_badge">Bloccata</string>
 
     <string name="settings">Impostazioni</string>
     <string name="minutes_per_reel">Minuti risparmiati per reel chiuso: %1$d</string>
     <string name="minutes_per_app">Minuti risparmiati per app bloccata: %1$d</string>
-    <string name="show_toast">Mostra un avviso quando un reel viene chiuso</string>
     <string name="diagnostics">Diagnostica</string>
     <string name="diagnostics_sub">Aiuta a migliorare il rilevamento quando un’app cambia</string>
     <string name="reset_stats">Azzera contatori</string>
@@ -60,4 +53,52 @@
     <string name="diag_not_detected">Nessun reel rilevato</string>
     <string name="diag_log">Eventi recenti</string>
     <string name="back">Indietro</string>
+
+    <string name="show_toast">Mostra un banner quando un reel viene chiuso</string>
+    <plurals name="protection_on_body">
+        <item quantity="one">%1$d app sotto controllo. Nessun dato lascia il telefono.</item>
+        <item quantity="other">%1$d app sotto controllo. Nessun dato lascia il telefono.</item>
+    </plurals>
+    <string name="section_other_apps_count">Non installate (%1$d)</string>
+    <string name="mode_free">Libera</string>
+    <string name="mode_no_reels">Senza %1$s</string>
+    <string name="mode_blocked">Bloccata</string>
+    <string name="state_free">Nessun limite</string>
+    <string name="state_no_reels">%1$s chiusi in automatico</string>
+    <string name="state_blocked">Non si apre</string>
+    <string name="stats_empty_title">Il tuo contatore parte da qui</string>
+    <string name="stats_empty_body">Ogni reel chiuso da Unreel ti restituisce minuti. Il primo comparirà qui.</string>
+    <plurals name="eq_pages">
+        <item quantity="one">≈ %1$d pagina di un libro</item>
+        <item quantity="other">≈ %1$d pagine di un libro</item>
+    </plurals>
+    <plurals name="eq_episodes">
+        <item quantity="one">≈ %1$d episodio di una serie</item>
+        <item quantity="other">≈ %1$d episodi di una serie</item>
+    </plurals>
+    <plurals name="eq_films">
+        <item quantity="one">≈ %1$d film</item>
+        <item quantity="other">≈ %1$d film</item>
+    </plurals>
+    <string name="banner_title">%1$s chiuso</string>
+    <string name="banner_saved">+%1$s risparmiati · oggi %2$s</string>
+    <string name="banner_saved_today">Oggi %1$s risparmiati</string>
+    <string name="estimate_title">Come si conta il tempo risparmiato</string>
+    <string name="estimate_help">Ogni blocco vale i minuti qui sotto. Se riapri subito, viene aggiunto solo il tempo davvero trascorso, così il totale resta onesto.</string>
+    <string name="diag_labels">Includi le etichette sullo schermo</string>
+    <string name="diag_labels_sub">Possono contenere nomi o messaggi. Attivala solo se richiesto.</string>
+    <string name="skip">Salta</string>
+    <string name="next">Avanti</string>
+    <string name="later">Più tardi</string>
+    <string name="ob_start">Attiva la protezione</string>
+    <string name="ob1_title">Riprenditi il tuo tempo</string>
+    <string name="ob1_body">Unreel chiude Reel e Shorts appena si aprono, così un video non diventa un’ora.</string>
+    <string name="ob1_art_caption">ripresi oggi</string>
+    <string name="ob2_title">Decidi tu, app per app</string>
+    <string name="ob2_body">Lascia un’app libera, togli solo i video brevi o bloccala del tutto.</string>
+    <string name="ob3_title">Un permesso, zero dati</string>
+    <string name="ob3_body">Unreel ha bisogno del permesso di Accessibilità di Android per vedere quando si apre un reel.</string>
+    <string name="ob3_point1">Solo le app che scegli tu</string>
+    <string name="ob3_point2">Analisi sul telefono, in memoria</string>
+    <string name="ob3_point3">Niente account, pubblicità o invii</string>
 </resources>

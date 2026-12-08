@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Unreel: panoramica app</title>
-<meta name="claude:search" content="Panoramica visiva dell'app Android Unreel, che chiude automaticamente Reels e Shorts e può bloccare intere app. Galleria scorrevole di schermate reali dell'interfaccia scura, schema di come rileva e chiude i video brevi, e stato attuale del progetto. Simile a una pagina prodotto o a un tour di onboarding di un'app.">
+<meta name="claude:search" content="Panoramica visiva dell'app Android Unreel, che chiude automaticamente Reels e Shorts e può bloccare intere app. Galleria scorrevole di schermate reali dell'interfaccia scura, dal benvenuto alla schermata di blocco, e il banner che compare quando un reel viene chiuso, schema di come rileva e chiude i video brevi, e stato attuale del progetto. Simile a una pagina prodotto o a un tour di onboarding di un'app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;800&family=Inter:wght@400;500;600&display=swap">
 <style>
@@ -72,6 +72,11 @@ p{margin:0 0 12px;max-width:68ch}
 .col ul{margin:8px 0 0;padding-left:18px;color:var(--dim);font-size:14px}
 .col li{margin-bottom:6px}
 .col li b{color:var(--ink);font-weight:600}
+.bnr{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:24px;align-items:center;margin-top:18px}
+.bnr img{width:100%;border-radius:18px;display:block}
+.bnr p{font-size:14px;color:var(--dim);margin:0}
+.bnr p b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+@media(max-width:700px){.bnr{grid-template-columns:minmax(0,1fr)}}
 .note{font-size:13px;color:var(--dim);margin-top:14px}
 @media(max-width:900px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.cmp,.status{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.flow,.flow.three{grid-template-columns:minmax(0,1fr)}.case{grid-template-columns:110px minmax(0,1fr)}.mini{width:110px;height:220px}.mini .shelf{top:96px;height:46px}}
@@ -88,28 +93,34 @@ p{margin:0 0 12px;max-width:68ch}
     </div>
     <div class="t">
       <h1>Unreel, com'è venuta</h1>
-      <p>Chiude Reels e Shorts appena si aprono, e se vuoi blocca l'app intera. Versione 0.1.0 per Android.</p>
+      <p>Chiude Reels e Shorts appena si aprono, e se vuoi blocca l'app intera. Versione 0.1.0 per Android, seconda revisione dell'interfaccia.</p>
     </div>
-    <span class="pill">Schermate reali dell'app</span>
+    <span class="pill">Versione aggiornata · schermate reali</span>
   </div>
 
   <div class="gal" id="gal" tabindex="0" aria-label="Schermate dell'app">
-    <figure class="shot"><div class="phone"><img src="01_home_off.webp" alt="Schermata principale al primo avvio con protezione disattivata"></div>
-      <figcaption><b>1 · Primo avvio</b>Protezione spenta: un tocco su Attiva e ti porta alle impostazioni. C'è già il suggerimento per l'interruttore grigio.</figcaption></figure>
-    <figure class="shot"><div class="phone"><img src="02_disclosure.webp" alt="Finestra di informativa sull'uso dell'Accessibilità"></div>
-      <figcaption><b>2 · Informativa</b>Spiega cosa fa con l'Accessibilità prima di attivarla. Google Play la richiede.</figcaption></figure>
-    <figure class="shot"><div class="phone"><img src="03_home_on.webp" alt="Schermata principale con protezione attiva e statistiche"></div>
-      <figcaption><b>3 · Il cruscotto</b>Tempo risparmiato in grande, reel chiusi e app bloccate (totale e oggi), grafico degli ultimi 7 giorni.</figcaption></figure>
-    <figure class="shot"><div class="phone"><img src="04_apps.webp" alt="Lista delle app con interruttori"></div>
-      <figcaption><b>4 · Le tue app</b>Per ogni app: un interruttore per Shorts/Reels e uno per bloccare l'app intera. TikTok ha solo il secondo.</figcaption></figure>
-    <figure class="shot"><div class="phone"><img src="05_apps_more.webp" alt="Lista delle app non installate"></div>
-      <figcaption><b>5 · Non installate</b>Le app che non hai restano in fondo, in grigio. Facebook, Snapchat e Reddit sono segnate beta.</figcaption></figure>
+    <figure class="shot"><div class="phone"><img src="00a_onboarding.webp" alt="Primo avvio: la promessa"></div>
+      <figcaption><b>1 · Benvenuto</b>Tre pagine al primo avvio. La prima dice in una riga cosa fa l'app.</figcaption></figure>
+    <figure class="shot"><div class="phone"><img src="00b_onboarding.webp" alt="Spiegazione dei tre stati"></div>
+      <figcaption><b>2 · Decidi tu</b>Mostra i tre stati con le vere schede dell'app: libera, senza reel, bloccata.</figcaption></figure>
+    <figure class="shot"><div class="phone"><img src="00c_onboarding.webp" alt="Pagina sulla privacy"></div>
+      <figcaption><b>3 · Un permesso, zero dati</b>Perché serve l'Accessibilità e cosa non fa. Poi parte l'attivazione.</figcaption></figure>
+    <figure class="shot"><div class="phone"><img src="01_home_off.webp" alt="Home con protezione disattivata"></div>
+      <figcaption><b>4 · Protezione spenta</b>Un tocco su Attiva. Finché non c'è nessun blocco, il contatore spiega cosa comparirà.</figcaption></figure>
+    <figure class="shot"><div class="phone"><img src="02_disclosure.webp" alt="Informativa"></div>
+      <figcaption><b>5 · Informativa</b>Spiega cosa fa con l'Accessibilità prima di attivarla. Google Play la richiede.</figcaption></figure>
+    <figure class="shot"><div class="phone"><img src="03_home_on.webp" alt="Home con statistiche"></div>
+      <figcaption><b>6 · Il cruscotto</b>Tempo risparmiato in grande, reso concreto (≈ 4 film), oggi, reel e app, grafico con i valori.</figcaption></figure>
+    <figure class="shot"><div class="phone"><img src="04_apps.webp" alt="Lista app con selettore"></div>
+      <figcaption><b>7 · Le tue app</b>Un selettore per app: Libera, Senza Shorts/Reels, Bloccata. TikTok ha solo Libera e Bloccata.</figcaption></figure>
+    <figure class="shot"><div class="phone"><img src="05_apps_more.webp" alt="App non installate"></div>
+      <figcaption><b>8 · Non installate</b>Raccolte in una sezione che si apre al tocco, invece di occupare mezza lista.</figcaption></figure>
     <figure class="shot"><div class="phone"><img src="06_settings.webp" alt="Impostazioni"></div>
-      <figcaption><b>6 · Impostazioni</b>Quanti minuti vale un reel chiuso o un'app bloccata, l'avviso a comparsa, l'azzeramento dei contatori.</figcaption></figure>
-    <figure class="shot"><div class="phone"><img src="07_diagnostics.webp" alt="Schermata diagnostica"></div>
-      <figcaption><b>7 · Diagnostica</b>Cattura la struttura dello schermo di un'app e la condivide: serve a correggere il rilevamento quando un'app cambia.</figcaption></figure>
-    <figure class="shot"><div class="phone"><img src="08_blocked.webp" alt="Schermata di app bloccata"></div>
-      <figcaption><b>8 · App bloccata</b>Cosa vedi se apri un'app bloccata: torni alla Home, con il tempo che ti sei ripreso.</figcaption></figure>
+      <figcaption><b>9 · Impostazioni</b>Spiega come si conta il tempo e permette di cambiare la stima. Righe interamente toccabili.</figcaption></figure>
+    <figure class="shot"><div class="phone"><img src="07_diagnostics.webp" alt="Diagnostica"></div>
+      <figcaption><b>10 · Diagnostica</b>Il report contiene solo la struttura dello schermo. Le etichette, che possono contenere nomi, solo se le attivi tu.</figcaption></figure>
+    <figure class="shot"><div class="phone"><img src="08_blocked.webp" alt="App bloccata"></div>
+      <figcaption><b>11 · App bloccata</b>Cosa vedi se apri un'app bloccata: torni alla Home, con il tempo che ti sei ripreso.</figcaption></figure>
   </div>
   <div class="nav">
     <button type="button" id="prev" aria-label="Schermata precedente">‹</button>
@@ -127,8 +138,10 @@ p{margin:0 0 12px;max-width:68ch}
     <div class="st"><div class="n">1</div><h3>Apri uno Shorts</h3><p>Da YouTube, Instagram, un link o una notifica.</p></div>
     <div class="st"><div class="n">2</div><h3>Lo riconosce</h3><p>Legge la struttura dello schermo e trova il lettore di video brevi, controllando circa ogni decimo di secondo.</p></div>
     <div class="st"><div class="n">3</div><h3>Preme Indietro</h3><p>Il lettore si chiude. Se non basta dopo 3 tentativi, ti porta alla Home.</p></div>
-    <div class="st ok"><div class="n">4</div><h3>+3 min al contatore</h3><p>Un avviso “Shorts chiuso · +3 min risparmiati” e il cruscotto si aggiorna.</p></div>
+    <div class="st ok"><div class="n">4</div><h3>+3 min al contatore</h3><p>Compare il banner qui sotto e il cruscotto si aggiorna.</p></div>
   </div>
+  <div class="bnr"><img src="09_banner.webp" alt="Banner: Shorts chiuso, più 3 minuti risparmiati, oggi 46 minuti">
+    <p><b>Il banner di Unreel</b>Sostituisce l'anonimo avviso di sistema. Lo disegna il servizio stesso, senza permessi in più, non si può toccare e sparisce dopo 2 secondi e mezzo. Se riapri subito lo stesso reel, accredita solo il tempo davvero passato: il totale resta credibile.</p></div>
 
   <div class="cmp">
     <div class="case">
@@ -164,18 +177,19 @@ p{margin:0 0 12px;max-width:68ch}
   <h2>A che punto siamo</h2>
   <div class="status">
     <div class="col"><h3><span class="dot" style="background:var(--good)"></span>Fatto e verificato</h3>
-      <ul><li><b>Compila</b> senza errori e passa il lint di Android</li>
-      <li><b>Interfaccia</b> renderizzata davvero: sono le schermate qui sopra</li>
-      <li><b>Bug corretto</b> grazie alle schermate: alcuni testi erano scuri su fondo scuro</li>
-      <li>Italiano e inglese, funziona offline</li></ul></div>
+      <ul><li><b>Interfaccia rifatta:</b> benvenuto, selettore a 3 stati, statistiche vuote, grafico con valori, banner</li>
+      <li><b>12 test automatici</b> superati, compresi i casi “Shorts in home ignorati” e “Storie di Instagram mai chiuse”</li>
+      <li><b>Tempo credibile:</b> le riaperture ravvicinate non gonfiano il totale</li>
+      <li><b>Privacy:</b> il report di diagnostica non contiene più testi</li>
+      <li><b>Batteria:</b> l'analisi completa dello schermo al massimo ogni 0,6 s durante i video</li></ul></div>
     <div class="col"><h3><span class="dot" style="background:#ffc04d"></span>Da provare sul telefono</h3>
-      <ul><li><b>Rilevamento</b> su YouTube e Instagram: gli identificativi delle schermate non sono ancora stati verificati sulle versioni attuali</li>
-      <li><b>Facebook, Snapchat, Reddit</b> in beta, i più incerti</li>
-      <li>Si sistema con un report dalla Diagnostica</li></ul></div>
+      <ul><li><b>Rilevamento</b> su YouTube e Instagram con le versioni attuali</li>
+      <li><b>Facebook, Snapchat, Reddit</b> in beta</li>
+      <li>Banner e consumo di batteria dal vivo</li></ul></div>
     <div class="col"><h3><span class="dot" style="background:var(--brand)"></span>Prossimi passi</h3>
-      <ul><li><b>Installazione</b> via cavo USB oppure condivisione interna dal Play Store</li>
-      <li><b>Account sviluppatore</b> Play (25 $) e privacy policy</li>
-      <li>Test chiuso con 12 tester per 14 giorni, poi pubblicazione</li></ul></div>
+      <ul><li><b>Installazione</b> via cavo USB o condivisione interna Play</li>
+      <li><b>Funzioni nuove</b> dopo il test: limiti giornalieri, orari, modalità rigorosa</li>
+      <li>Avviso quando il servizio si spegne da solo</li></ul></div>
   </div>
   <p class="note">Il tempo risparmiato è una stima: 3 minuti per ogni reel chiuso e 5 per ogni app bloccata, modificabili nelle Impostazioni.</p>
 </div>

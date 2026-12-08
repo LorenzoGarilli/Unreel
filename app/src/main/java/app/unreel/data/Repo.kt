@@ -7,6 +7,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.time.LocalDate
 
+enum class Mode { FREE, NO_REELS, BLOCKED }
+
 data class Settings(
     /** App ids whose short-video section is blocked. */
     val reelBlocked: Set<String> = emptySet(),
@@ -18,9 +20,17 @@ data class Settings(
     val minutesPerApp: Int = 5,
     val showToast: Boolean = true,
     val diagnostics: Boolean = false,
+    /** Include on-screen labels in diagnostics reports (may contain names). */
+    val diagLabels: Boolean = false,
+    val onboarded: Boolean = false,
 ) {
     fun isReelBlocked(app: TargetApp) = app.id in reelBlocked
     fun isAppBlocked(app: TargetApp) = app.id in appBlocked
+    fun modeOf(app: TargetApp) = when {
+        isAppBlocked(app) -> Mode.BLOCKED
+        isReelBlocked(app) && app.kind == Kind.SHORTS_SECTION -> Mode.NO_REELS
+        else -> Mode.FREE
+    }
 }
 
 data class DayStat(val date: LocalDate, val reels: Int, val apps: Int, val seconds: Long)
@@ -75,6 +85,8 @@ object Repo {
             minutesPerApp = prefs.getInt("min_per_app", 5),
             showToast = prefs.getBoolean("show_toast", true),
             diagnostics = prefs.getBoolean("diagnostics", false),
+            diagLabels = prefs.getBoolean("diag_labels", false),
+            onboarded = prefs.getBoolean("onboarded", false),
         )
         val today = LocalDate.now()
         _stats.value = Stats(
@@ -102,6 +114,21 @@ object Repo {
     fun setMinutesPerApp(v: Int) = prefs.edit().putInt("min_per_app", v).apply()
     fun setShowToast(v: Boolean) = prefs.edit().putBoolean("show_toast", v).apply()
     fun setDiagnostics(v: Boolean) = prefs.edit().putBoolean("diagnostics", v).apply()
+    fun setDiagLabels(v: Boolean) = prefs.edit().putBoolean("diag_labels", v).apply()
+    fun setOnboarded(v: Boolean) = prefs.edit().putBoolean("onboarded", v).apply()
+
+    /** Sets the mode of an app in one write: free, sections blocked, or whole app blocked. */
+    fun setMode(app: TargetApp, mode: Mode) {
+        val reel = prefs.getStringSet("reel_blocked", emptySet())!!.toMutableSet()
+        val whole = prefs.getStringSet("app_blocked", emptySet())!!.toMutableSet()
+        reel.remove(app.id); whole.remove(app.id)
+        when (mode) {
+            Mode.FREE -> Unit
+            Mode.NO_REELS -> reel.add(app.id)
+            Mode.BLOCKED -> whole.add(app.id)
+        }
+        prefs.edit().putStringSet("reel_blocked", reel).putStringSet("app_blocked", whole).apply()
+    }
 
     private fun toggleInSet(key: String, id: String, add: Boolean) {
         val set = prefs.getStringSet(key, emptySet())!!.toMutableSet()
@@ -109,11 +136,11 @@ object Repo {
         prefs.edit().putStringSet(key, set).apply()
     }
 
-    /** Records a closed reel; returns the seconds credited. */
-    fun recordReelBlocked(): Long = record(isApp = false, seconds = _settings.value.minutesPerReel * 60L)
+    /** Records a closed reel crediting [seconds] (see TimeCredit); returns them. */
+    fun recordReelBlocked(seconds: Long): Long = record(isApp = false, seconds = seconds)
 
-    /** Records a blocked app launch; returns the seconds credited. */
-    fun recordAppBlocked(): Long = record(isApp = true, seconds = _settings.value.minutesPerApp * 60L)
+    /** Records a blocked app launch crediting [seconds]; returns them. */
+    fun recordAppBlocked(seconds: Long): Long = record(isApp = true, seconds = seconds)
 
     @Synchronized
     private fun record(isApp: Boolean, seconds: Long): Long {
@@ -131,6 +158,9 @@ object Repo {
         e.apply()
         return seconds
     }
+
+    /** Seconds saved today, read straight from prefs (in-memory copy is updated synchronously). */
+    fun todaySeconds(): Long = prefs.getLong("d_${LocalDate.now()}_secs", 0)
 
     fun resetStats() {
         val e = prefs.edit()

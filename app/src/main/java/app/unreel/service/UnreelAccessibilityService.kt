@@ -6,9 +6,9 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityEvent
-import android.widget.Toast
 import app.unreel.R
 import app.unreel.data.AppCatalog
+import app.unreel.data.TimeCredit
 import app.unreel.data.Repo
 import app.unreel.data.TargetApp
 import app.unreel.data.formatDuration
@@ -27,9 +27,13 @@ import java.util.Locale
 class UnreelAccessibilityService : AccessibilityService() {
 
     private val handler = Handler(Looper.getMainLooper())
+    private var banner: Banner? = null
+    private val credit = TimeCredit { System.currentTimeMillis() }
+    private var lastDeepAt = 0L
 
     // --- reel blocking state ---
     private var pendingCheckPkg: String? = null
+    private var forceDeep = true
     private var inReelEpisode = false
     private var lastBackAt = 0L
     private var backsInEpisode = 0
@@ -50,12 +54,15 @@ class UnreelAccessibilityService : AccessibilityService() {
     override fun onServiceConnected() {
         super.onServiceConnected()
         Repo.init(this)
+        banner = Banner(this)
         running = true
     }
 
     override fun onDestroy() {
         running = false
         handler.removeCallbacksAndMessages(null)
+        banner?.release()
+        banner = null
         super.onDestroy()
     }
 
@@ -71,7 +78,9 @@ class UnreelAccessibilityService : AccessibilityService() {
             return
         }
         if (settings.isReelBlocked(app)) {
-            scheduleCheck(pkg, delayMs = if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) 60 else 120)
+            val screenChanged = event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
+            if (screenChanged) forceDeep = true
+            scheduleCheck(pkg, delayMs = if (screenChanged) 60 else 120)
         } else if (settings.diagnostics) {
             maybeSnapshot(pkg, detected = null)
         }
@@ -89,8 +98,13 @@ class UnreelAccessibilityService : AccessibilityService() {
         val root = try { rootInActiveWindow } catch (_: Exception) { null } ?: return
         if (root.packageName?.toString() != pkg) return
 
-        val match = try { ReelDetector.detect(root, app, pkg) } catch (_: Exception) { null }
         val now = SystemClock.elapsedRealtime()
+        // The exact-id lookup is cheap and runs every time. The full tree walk runs when the
+        // screen changes and at most every 600 ms otherwise, since playing videos fire
+        // content-change events continuously.
+        val deep = forceDeep || now - lastDeepAt > 600
+        if (deep) { lastDeepAt = now; forceDeep = false }
+        val match = try { ReelDetector.detect(A11yNode(root), app, pkg, deep) } catch (_: Exception) { null }
         val settings = Repo.settings.value
         if (settings.diagnostics) maybeSnapshot(pkg, match?.reason, force = match != null)
 
@@ -108,10 +122,15 @@ class UnreelAccessibilityService : AccessibilityService() {
         if (!inReelEpisode || now - lastBackAt > 4000) {
             inReelEpisode = true
             backsInEpisode = 0
-            val secs = Repo.recordReelBlocked()
-            Diagnostics.log("${time()} ${app.name}: ${app.sectionName} closed (${match.reason})")
+            val secs = Repo.recordReelBlocked(credit.credit("reel:${app.id}", settings.minutesPerReel * 60L))
+            Diagnostics.log("${time()} ${app.name}: ${app.sectionName} closed (${match.reason}, +${secs}s)")
             if (settings.showToast) {
-                toast(getString(R.string.toast_reel_blocked, app.sectionName, formatDuration(secs)))
+                val today = Repo.todaySeconds()
+                banner?.show(
+                    getString(R.string.banner_title, app.sectionName),
+                    if (secs >= 60) getString(R.string.banner_saved, formatDuration(secs), formatDuration(today))
+                    else getString(R.string.banner_saved_today, formatDuration(today)),
+                )
             }
         }
         backsInEpisode++
@@ -134,7 +153,7 @@ class UnreelAccessibilityService : AccessibilityService() {
         val counted = now - (lastAppCountAt[pkg] ?: 0) > 5000
         if (counted) {
             lastAppCountAt[pkg] = now
-            Repo.recordAppBlocked()
+            Repo.recordAppBlocked(credit.credit("app:${app.id}", Repo.settings.value.minutesPerApp * 60L))
             Diagnostics.log("${time()} ${app.name}: app launch blocked")
         }
         handler.postDelayed({
@@ -152,11 +171,11 @@ class UnreelAccessibilityService : AccessibilityService() {
         lastSnapshotAt[pkg] = now
         val root = try { rootInActiveWindow } catch (_: Exception) { null } ?: return
         if (root.packageName?.toString() != pkg) return
-        val lines = try { ReelDetector.dump(root) } catch (_: Exception) { emptyList() }
+        val lines = try {
+            ReelDetector.dump(A11yNode(root), includeLabels = Repo.settings.value.diagLabels)
+        } catch (_: Exception) { emptyList() }
         Diagnostics.put(Snapshot(pkg, System.currentTimeMillis(), detected, lines))
     }
-
-    private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
 
     private fun time() = SimpleDateFormat("HH:mm:ss", Locale.ROOT).format(Date())
 

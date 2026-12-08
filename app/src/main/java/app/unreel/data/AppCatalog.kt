@@ -110,7 +110,7 @@ object AppCatalog {
         TargetApp(
             id = "reddit",
             name = "Reddit",
-            sectionName = "Video feed",
+            sectionName = "Video",
             packages = listOf("com.reddit.frontpage"),
             kind = Kind.SHORTS_SECTION,
             beta = true,
