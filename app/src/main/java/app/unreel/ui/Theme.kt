@@ -8,7 +8,9 @@ import android.net.Uri
 import android.provider.Settings
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -38,8 +40,10 @@ fun UnreelTheme(content: @Composable () -> Unit) {
             onSurfaceVariant = TextDim,
             surfaceContainerHigh = Surface2,
         ),
-        content = content,
-    )
+    ) {
+        // Texts outside a Surface would otherwise default to black on our dark background.
+        CompositionLocalProvider(LocalContentColor provides Color.White, content = content)
+    }
 }
 
 object Sys {
