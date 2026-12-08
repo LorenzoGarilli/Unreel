@@ -14,8 +14,11 @@ data class Settings(
     val reelBlocked: Set<String> = emptySet(),
     /** App ids that can't be opened at all (aggressive mode). */
     val appBlocked: Set<String> = emptySet(),
-    /** Estimated minutes of scrolling avoided each time a reel is closed. */
-    val minutesPerReel: Int = 3,
+    /**
+     * Average seconds of a reel actually watched (a reel lasts ~30 s, most aren't watched to the
+     * end). Time saved = reels closed × this.
+     */
+    val secondsPerReel: Int = DEFAULT_SECONDS_PER_REEL,
     /** Estimated minutes avoided each time a blocked app is prevented from opening. */
     val minutesPerApp: Int = 5,
     val showToast: Boolean = true,
@@ -25,6 +28,11 @@ data class Settings(
     val onboarded: Boolean = false,
     /** Notify when the service turns off while it should be on. */
     val alertWhenOff: Boolean = true,
+    /**
+     * Blocking paused from the app's main button. The accessibility service stays enabled (an
+     * app can't turn it on or off by itself), it just ignores everything until resumed.
+     */
+    val paused: Boolean = false,
 ) {
     fun isReelBlocked(app: TargetApp) = app.id in reelBlocked
     fun isAppBlocked(app: TargetApp) = app.id in appBlocked
@@ -83,27 +91,30 @@ object Repo {
         _settings.value = Settings(
             reelBlocked = prefs.getStringSet("reel_blocked", emptySet())!!.toSet(),
             appBlocked = prefs.getStringSet("app_blocked", emptySet())!!.toSet(),
-            minutesPerReel = prefs.getInt("min_per_reel", 3),
+            secondsPerReel = prefs.getInt("sec_per_reel", DEFAULT_SECONDS_PER_REEL),
             minutesPerApp = prefs.getInt("min_per_app", 5),
             showToast = prefs.getBoolean("show_toast", true),
             diagnostics = prefs.getBoolean("diagnostics", false),
             diagLabels = prefs.getBoolean("diag_labels", false),
             onboarded = prefs.getBoolean("onboarded", false),
             alertWhenOff = prefs.getBoolean("alert_off", true),
+            paused = prefs.getBoolean("paused", false),
         )
+        val s = _settings.value
+        // Time is derived from the counters, so changing the average re-computes the history too.
+        fun saved(reels: Int, apps: Int) = savedSeconds(reels, apps, s.secondsPerReel, s.minutesPerApp)
         val today = LocalDate.now()
+        val totalReels = prefs.getInt("total_reels", 0)
+        val totalApps = prefs.getInt("total_apps", 0)
         _stats.value = Stats(
-            totalReels = prefs.getInt("total_reels", 0),
-            totalApps = prefs.getInt("total_apps", 0),
-            totalSeconds = prefs.getLong("total_seconds", 0),
+            totalReels = totalReels,
+            totalApps = totalApps,
+            totalSeconds = saved(totalReels, totalApps),
             week = (6 downTo 0).map { back ->
                 val d = today.minusDays(back.toLong())
-                DayStat(
-                    date = d,
-                    reels = prefs.getInt("d_${d}_reels", 0),
-                    apps = prefs.getInt("d_${d}_apps", 0),
-                    seconds = prefs.getLong("d_${d}_secs", 0),
-                )
+                val reels = prefs.getInt("d_${d}_reels", 0)
+                val apps = prefs.getInt("d_${d}_apps", 0)
+                DayStat(date = d, reels = reels, apps = apps, seconds = saved(reels, apps))
             },
         )
     }
@@ -113,13 +124,14 @@ object Repo {
 
     fun setReelBlocked(app: TargetApp, blocked: Boolean) = toggleInSet("reel_blocked", app.id, blocked)
     fun setAppBlocked(app: TargetApp, blocked: Boolean) = toggleInSet("app_blocked", app.id, blocked)
-    fun setMinutesPerReel(v: Int) = prefs.edit().putInt("min_per_reel", v).apply()
+    fun setSecondsPerReel(v: Int) = prefs.edit().putInt("sec_per_reel", v).apply()
     fun setMinutesPerApp(v: Int) = prefs.edit().putInt("min_per_app", v).apply()
     fun setShowToast(v: Boolean) = prefs.edit().putBoolean("show_toast", v).apply()
     fun setDiagnostics(v: Boolean) = prefs.edit().putBoolean("diagnostics", v).apply()
     fun setDiagLabels(v: Boolean) = prefs.edit().putBoolean("diag_labels", v).apply()
     fun setOnboarded(v: Boolean) = prefs.edit().putBoolean("onboarded", v).apply()
     fun setAlertWhenOff(v: Boolean) = prefs.edit().putBoolean("alert_off", v).apply()
+    fun setPaused(v: Boolean) = prefs.edit().putBoolean("paused", v).apply()
 
     // --- protection watch state (not shown in UI) ---
     /** True once the service has run: from then on, finding it off is worth an alert. */
@@ -158,14 +170,14 @@ object Repo {
         prefs.edit().putStringSet(key, set).apply()
     }
 
-    /** Records a closed reel crediting [seconds] (see TimeCredit); returns them. */
-    fun recordReelBlocked(seconds: Long): Long = record(isApp = false, seconds = seconds)
+    /** Records a closed reel. */
+    fun recordReelBlocked() = record(isApp = false)
 
-    /** Records a blocked app launch crediting [seconds]; returns them. */
-    fun recordAppBlocked(seconds: Long): Long = record(isApp = true, seconds = seconds)
+    /** Records a blocked app launch. */
+    fun recordAppBlocked() = record(isApp = true)
 
     @Synchronized
-    private fun record(isApp: Boolean, seconds: Long): Long {
+    private fun record(isApp: Boolean) {
         val d = LocalDate.now()
         val e = prefs.edit()
         if (isApp) {
@@ -175,14 +187,15 @@ object Repo {
             e.putInt("total_reels", prefs.getInt("total_reels", 0) + 1)
             e.putInt("d_${d}_reels", prefs.getInt("d_${d}_reels", 0) + 1)
         }
-        e.putLong("total_seconds", prefs.getLong("total_seconds", 0) + seconds)
-        e.putLong("d_${d}_secs", prefs.getLong("d_${d}_secs", 0) + seconds)
         e.apply()
-        return seconds
     }
 
     /** Seconds saved today, read straight from prefs (in-memory copy is updated synchronously). */
-    fun todaySeconds(): Long = prefs.getLong("d_${LocalDate.now()}_secs", 0)
+    fun todaySeconds(): Long {
+        val d = LocalDate.now()
+        val s = _settings.value
+        return savedSeconds(prefs.getInt("d_${d}_reels", 0), prefs.getInt("d_${d}_apps", 0), s.secondsPerReel, s.minutesPerApp)
+    }
 
     fun resetStats() {
         val e = prefs.edit()
@@ -191,14 +204,25 @@ object Repo {
     }
 }
 
-/** "2 h 15 min", "45 min", "0 min". */
+const val DEFAULT_SECONDS_PER_REEL = 20
+
+/** Time saved: each closed reel is worth the average watch time, each blocked app launch its minutes. */
+fun savedSeconds(reels: Int, apps: Int, secondsPerReel: Int, minutesPerApp: Int): Long =
+    reels.toLong() * secondsPerReel + apps.toLong() * minutesPerApp * 60
+
+/** "2 h 15 min", "45 min", "3 min 20 s", "40 s", "0 min". */
 fun formatDuration(seconds: Long): String {
     val totalMin = seconds / 60
     val h = totalMin / 60
     val m = totalMin % 60
+    val s = seconds % 60
     return when {
         h >= 24 -> "${h / 24} ${if (java.util.Locale.getDefault().language == "it") "g" else "d"} ${h % 24} h"
         h > 0 -> "$h h $m min"
-        else -> "$m min"
+        // Seconds matter while the total is small: 20 s per reel adds up slowly.
+        m in 1..9 && s > 0 -> "$m min $s s"
+        m > 0 -> "$m min"
+        s > 0 -> "$s s"
+        else -> "0 min"
     }
 }

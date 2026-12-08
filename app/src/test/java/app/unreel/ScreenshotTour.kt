@@ -10,6 +10,9 @@ import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.test.espresso.Espresso
+import app.unreel.service.UnreelAccessibilityService
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -77,7 +80,7 @@ class ScreenshotTour {
 
         // 1) Protection off, counters at zero.
         shot("01_home_off")
-        compose.onNodeWithText("Attiva").performClick()
+        compose.onNodeWithContentDescription("Spento", substring = true).performClick()
         shot("02_disclosure")
         compose.onNodeWithText("Annulla").performClick()
         scenario.close()
@@ -93,22 +96,29 @@ class ScreenshotTour {
         reels.indices.forEach { i ->
             val d = LocalDate.now().minusDays((6 - i).toLong())
             prefs.putInt("d_${d}_reels", reels[i]).putInt("d_${d}_apps", apps[i])
-                .putLong("d_${d}_secs", reels[i] * 180L + apps[i] * 300L)
         }
         prefs.putInt("total_reels", reels.sum()).putInt("total_apps", apps.sum())
-            .putLong("total_seconds", reels.sum() * 180L + apps.sum() * 300L)
             .putStringSet("app_blocked", setOf("tiktok"))
             .commit()
 
+        UnreelAccessibilityService.running = true
         scenario = ActivityScenario.launch(MainActivity::class.java)
         shot("03_home_on")
-        compose.onNode(hasScrollAction()).performScrollToIndex(4)
-        shot("04_apps")
-        compose.onNodeWithText("Non installate (4)").performClick()
-        compose.onNode(hasScrollAction()).performScrollToIndex(8)
-        shot("05_apps_more")
+        compose.onNodeWithContentDescription("Attivo", substring = true).performClick()
+        shot("03b_home_paused")
+        compose.onNodeWithContentDescription("In pausa", substring = true).performClick()
+        compose.onNodeWithText("Non installate (4)").performScrollTo().performClick()
+        compose.onNode(hasScrollAction()).performScrollToIndex(10)
+        shot("04_apps_more")
 
         compose.onNode(hasScrollAction()).performScrollToIndex(0)
+        compose.onNodeWithText("Oggi").performClick()
+        shot("05_stats")
+        Espresso.pressBack()
+        compose.onNodeWithText("YouTube").performClick()
+        shot("05b_app_detail")
+        Espresso.pressBack()
+
         compose.onNodeWithContentDescription("Impostazioni").performClick()
         shot("06_settings")
 
@@ -146,7 +156,7 @@ class ScreenshotTour {
             setBackgroundColor(android.graphics.Color.parseColor("#26303A"))
             setPadding(40, 60, 40, 60)
         }
-        val v = Banner(activity).buildView("Shorts chiuso", "+3 min risparmiati · oggi 46 min")
+        val v = Banner(activity).buildView("Shorts chiuso", "+20 s risparmiati · oggi 4 min")
         frame.addView(v, android.widget.FrameLayout.LayoutParams(
             android.widget.FrameLayout.LayoutParams.WRAP_CONTENT, android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
             android.view.Gravity.CENTER,

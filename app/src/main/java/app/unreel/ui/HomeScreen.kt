@@ -4,9 +4,13 @@ import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,18 +29,22 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,14 +55,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -65,20 +80,39 @@ import app.unreel.data.Kind
 import app.unreel.data.Mode
 import app.unreel.data.Repo
 import app.unreel.data.Settings
-import app.unreel.data.Stats
 import app.unreel.data.TargetApp
 import app.unreel.data.formatDuration
-import java.time.format.TextStyle
-import java.util.Locale
+import app.unreel.service.UnreelAccessibilityService
+import kotlinx.coroutines.delay
 
 data class AppRow(val app: TargetApp, val pkg: String?)
 
+/** What the main button shows. */
+enum class Power { ON, PAUSED, OFF, STOPPED }
+
 @Composable
-fun HomeScreen(resumeTick: Int, onSettings: () -> Unit) {
+fun HomeScreen(
+    resumeTick: Int,
+    onSettings: () -> Unit,
+    onStats: () -> Unit,
+    onApp: (String) -> Unit,
+) {
     val ctx = LocalContext.current
     val settings by Repo.settings.collectAsState()
     val stats by Repo.stats.collectAsState()
     val enabled = remember(resumeTick) { Sys.isServiceEnabled(ctx) }
+    val running by UnreelAccessibilityService.runningState.collectAsState()
+    // Enabled in settings but not bound: the system killed the service (battery saver, "clear
+    // recents", a crash) and won't rebind it until it is toggled. Wait a moment before saying so,
+    // since right after the app starts the system may still be binding it.
+    var graceOver by remember(resumeTick) { mutableStateOf(false) }
+    LaunchedEffect(resumeTick) { delay(1500); graceOver = true }
+    val power = when {
+        !enabled -> Power.OFF
+        !running && graceOver -> Power.STOPPED
+        settings.paused -> Power.PAUSED
+        else -> Power.ON
+    }
     val rows = remember(resumeTick) { AppCatalog.apps.map { AppRow(it, Sys.installedPackage(ctx, it)) } }
     val installed = rows.filter { it.pkg != null }
     val missing = rows.filter { it.pkg == null }
@@ -92,21 +126,27 @@ fun HomeScreen(resumeTick: Int, onSettings: () -> Unit) {
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         item { Header(onSettings) }
         item {
-            ProtectionCard(
-                enabled = enabled,
-                watching = installed.count { settings.modeOf(it.app) != Mode.FREE },
-                onEnable = { showDisclosure = true },
-                onAppInfo = { Sys.openAppInfo(ctx) },
+            PowerButton(
+                power = power,
+                onClick = {
+                    when (power) {
+                        Power.ON -> Repo.setPaused(true)
+                        Power.PAUSED -> Repo.setPaused(false)
+                        Power.OFF -> showDisclosure = true
+                        Power.STOPPED -> Sys.openAccessibilitySettings(ctx)
+                    }
+                },
             )
         }
+        item { TodayRow(stats.today, onStats) }
         if (enabled && settings.alertWhenOff && !notifGranted) {
             item {
-                AlertCard(
+                NotifRow(
                     onAllow = {
                         // After a permanent "deny" Android won't show the prompt again: open settings instead.
                         if (Repo.notifAsked && Build.VERSION.SDK_INT >= 33) Sys.openNotificationSettings(ctx)
@@ -116,9 +156,8 @@ fun HomeScreen(resumeTick: Int, onSettings: () -> Unit) {
                 )
             }
         }
-        item { StatsCard(stats, settings) }
         item { SectionTitle(stringResource(R.string.section_apps)) }
-        items(installed, key = { it.app.id }) { AppCard(it, settings) }
+        items(installed, key = { it.app.id }) { AppListItem(it, settings, onClick = { onApp(it.app.id) }) }
         if (missing.isNotEmpty()) {
             item {
                 val rot by animateFloatAsState(if (showMissing) 180f else 0f, label = "arrow")
@@ -129,19 +168,12 @@ fun HomeScreen(resumeTick: Int, onSettings: () -> Unit) {
                 ) {
                     Text(
                         stringResource(R.string.section_other_apps_count, missing.size),
-                        color = TextDim, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, modifier = Modifier.weight(1f),
+                        color = TextDim, fontSize = 14.sp, modifier = Modifier.weight(1f),
                     )
                     Icon(Icons.Filled.KeyboardArrowDown, null, tint = TextDim, modifier = Modifier.rotate(rot))
                 }
             }
-            if (showMissing) items(missing, key = { it.app.id }) { AppCard(it, settings) }
-        }
-        item {
-            Text(
-                stringResource(R.string.privacy_note),
-                color = TextDim, fontSize = 12.sp,
-                modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
-            )
+            if (showMissing) items(missing, key = { it.app.id }) { AppListItem(it, settings, onClick = { onApp(it.app.id) }) }
         }
     }
 
@@ -154,155 +186,139 @@ fun HomeScreen(resumeTick: Int, onSettings: () -> Unit) {
 }
 
 @Composable
-private fun AlertCard(onAllow: () -> Unit, onDismiss: () -> Unit) {
-    Card(padding = 16.dp) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Filled.Notifications, null, tint = Brand, modifier = Modifier.size(22.dp))
-            Spacer(Modifier.width(10.dp))
-            Text(stringResource(R.string.alert_card_title), fontWeight = FontWeight.SemiBold)
-        }
-        Spacer(Modifier.height(6.dp))
-        Text(stringResource(R.string.alert_card_body), color = TextDim, fontSize = 14.sp)
-        Spacer(Modifier.height(10.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Button(onClick = onAllow) { Text(stringResource(R.string.allow)) }
-            Spacer(Modifier.width(8.dp))
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.no_thanks), color = TextDim) }
-        }
-    }
-}
-
-@Composable
 private fun Header(onSettings: () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
-        AppLogo(40.dp)
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.app_name), fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
-            Text(stringResource(R.string.tagline), color = TextDim, fontSize = 13.sp)
-        }
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        AppLogo(28.dp)
+        Spacer(Modifier.width(10.dp))
+        Text(
+            stringResource(R.string.app_name), fontSize = 20.sp, fontWeight = FontWeight.Bold,
+            modifier = Modifier.weight(1f).semantics { heading() },
+        )
         IconButton(onClick = onSettings) {
             Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.settings), tint = TextDim)
         }
     }
 }
 
+/** The big round on/pause button, with what it means right below. */
 @Composable
-private fun ProtectionCard(enabled: Boolean, watching: Int, onEnable: () -> Unit, onAppInfo: () -> Unit) {
-    val bg = if (enabled) Brush.linearGradient(listOf(Color(0xFF123B2C), Surface1))
-    else Brush.linearGradient(listOf(Color(0xFF4A1620), Surface1))
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(bg).padding(18.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(10.dp).clip(CircleShape).background(if (enabled) Good else Brand))
-            Spacer(Modifier.width(10.dp))
+private fun PowerButton(power: Power, onClick: () -> Unit) {
+    val haptics = LocalHapticFeedback.current
+    val accent by animateColorAsState(
+        when (power) { Power.ON -> Good; Power.PAUSED -> TextDim; else -> Brand }, label = "accent",
+    )
+    val fill by animateColorAsState(
+        when (power) {
+            Power.ON -> Color(0xFF12301F)
+            Power.PAUSED -> Surface1
+            else -> Color(0xFF34141B)
+        },
+        label = "fill",
+    )
+    val title = stringResource(
+        when (power) {
+            Power.ON -> R.string.power_on_title
+            Power.PAUSED -> R.string.power_paused_title
+            Power.OFF -> R.string.power_off_title
+            Power.STOPPED -> R.string.power_stopped_title
+        },
+    )
+    val subtitle = stringResource(
+        when (power) {
+            Power.ON -> R.string.power_on_sub
+            Power.PAUSED -> R.string.power_paused_sub
+            Power.OFF -> R.string.power_off_sub
+            Power.STOPPED -> R.string.power_stopped_sub
+        },
+    )
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier.fillMaxWidth().padding(top = 24.dp, bottom = 20.dp),
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.size(172.dp).clip(CircleShape).background(fill)
+                .border(BorderStroke(3.dp, accent.copy(alpha = 0.8f)), CircleShape)
+                .clickable(role = Role.Button) {
+                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onClick()
+                }
+                .semantics { contentDescription = "$title. $subtitle" },
+        ) {
+            PowerGlyph(accent, Modifier.size(64.dp))
+        }
+        Spacer(Modifier.height(18.dp))
+        Text(title, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = if (power == Power.PAUSED) Color.White else accent)
+        Spacer(Modifier.height(4.dp))
+        Text(subtitle, color = TextDim, fontSize = 14.sp, textAlign = TextAlign.Center)
+        val hint = when (power) {
+            Power.OFF -> R.string.restricted_hint
+            Power.STOPPED -> R.string.stopped_hint
+            else -> null
+        }
+        if (hint != null) {
+            Spacer(Modifier.height(10.dp))
             Text(
-                stringResource(if (enabled) R.string.protection_on_title else R.string.protection_off_title),
-                fontWeight = FontWeight.SemiBold, fontSize = 17.sp,
+                stringResource(hint), color = TextDim, fontSize = 12.sp, textAlign = TextAlign.Center,
+                modifier = Modifier.padding(horizontal = 12.dp),
             )
         }
-        Spacer(Modifier.height(6.dp))
-        Text(
-            if (enabled) pluralStringResource(R.plurals.protection_on_body, watching, watching)
-            else stringResource(R.string.protection_off_body),
-            color = TextDim, fontSize = 14.sp,
+    }
+}
+
+/** The classic power symbol: an open ring with a bar through the gap. */
+@Composable
+private fun PowerGlyph(color: Color, modifier: Modifier) {
+    Canvas(modifier) {
+        val stroke = size.minDimension * 0.11f
+        val inset = stroke / 2 + size.minDimension * 0.06f
+        drawArc(
+            color = color, startAngle = -60f, sweepAngle = 300f, useCenter = false,
+            topLeft = Offset(inset, inset),
+            size = androidx.compose.ui.geometry.Size(size.width - inset * 2, size.height - inset * 2),
+            style = Stroke(width = stroke, cap = StrokeCap.Round),
         )
-        if (!enabled) {
-            Spacer(Modifier.height(14.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Button(onClick = onEnable) { Text(stringResource(R.string.enable_button)) }
-                Spacer(Modifier.width(8.dp))
-                TextButton(onClick = onAppInfo) { Text(stringResource(R.string.open_app_info), color = TextDim) }
-            }
-            Spacer(Modifier.height(4.dp))
-            Text(stringResource(R.string.restricted_hint), color = TextDim, fontSize = 12.sp)
-        }
-    }
-}
-
-/** A tangible comparison for the time saved ("≈ 4 films"), or null when it's too little. */
-@Composable
-private fun equivalent(seconds: Long): String? {
-    val min = (seconds / 60).toInt()
-    return when {
-        min < 10 -> null
-        min < 90 -> (min / 2).let { pluralStringResource(R.plurals.eq_pages, it, it) }
-        min < 360 -> (min / 45).let { pluralStringResource(R.plurals.eq_episodes, it, it) }
-        else -> (min / 120).let { pluralStringResource(R.plurals.eq_films, it, it) }
-    }
-}
-
-@Composable
-private fun StatsCard(stats: Stats, settings: Settings) {
-    val today = stats.today
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Surface1).padding(18.dp)) {
-        if (stats.totalReels + stats.totalApps == 0) {
-            Text(stringResource(R.string.stats_time), color = TextDim, fontSize = 13.sp)
-            Text("0 min", fontSize = 40.sp, fontWeight = FontWeight.Black, color = Good.copy(alpha = 0.5f))
-            Spacer(Modifier.height(6.dp))
-            Text(stringResource(R.string.stats_empty_title), fontWeight = FontWeight.SemiBold)
-            Text(stringResource(R.string.stats_empty_body), color = TextDim, fontSize = 14.sp)
-            return@Column
-        }
-        Text(stringResource(R.string.stats_time), color = TextDim, fontSize = 13.sp)
-        Text(formatDuration(stats.totalSeconds), fontSize = 40.sp, fontWeight = FontWeight.Black, color = Good)
-        equivalent(stats.totalSeconds)?.let { Text(it, color = Color.White, fontSize = 14.sp) }
-        Spacer(Modifier.height(14.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            StatTile(stringResource(R.string.today), formatDuration(today?.seconds ?: 0), null, Modifier.weight(1f))
-            StatTile(stringResource(R.string.stats_reels), "${stats.totalReels}", today?.reels, Modifier.weight(1f))
-            StatTile(stringResource(R.string.stats_apps), "${stats.totalApps}", today?.apps, Modifier.weight(1f))
-        }
-        Spacer(Modifier.height(16.dp))
-        Text(stringResource(R.string.last_7_days), color = TextDim, fontSize = 13.sp)
-        Spacer(Modifier.height(8.dp))
-        WeekChart(stats.week)
-        Spacer(Modifier.height(10.dp))
-        Text(
-            stringResource(R.string.estimate_note, settings.minutesPerReel, settings.minutesPerApp),
-            color = TextDim, fontSize = 11.sp,
+        drawLine(
+            color = color, strokeWidth = stroke, cap = StrokeCap.Round,
+            start = Offset(size.width / 2, stroke / 2), end = Offset(size.width / 2, size.height * 0.45f),
         )
     }
 }
 
 @Composable
-private fun StatTile(label: String, value: String, today: Int?, modifier: Modifier) {
-    Column(modifier.clip(RoundedCornerShape(14.dp)).background(Surface2).padding(horizontal = 12.dp, vertical = 10.dp)) {
-        Text(label, color = TextDim, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(value, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-        if (today != null) Text("+$today ${stringResource(R.string.today).lowercase()}", color = TextDim, fontSize = 12.sp, maxLines = 1)
+private fun TodayRow(today: DayStat?, onClick: () -> Unit) {
+    val reels = today?.reels ?: 0
+    val apps = today?.apps ?: 0
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Surface1)
+            .clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 14.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.today), color = TextDim, fontSize = 13.sp)
+            Text(
+                if (reels + apps == 0) stringResource(R.string.today_none)
+                else pluralStringResource(R.plurals.today_summary, reels, reels, formatDuration(today?.seconds ?: 0)),
+                fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
+            )
+        }
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = stringResource(R.string.stats_title), tint = TextDim)
     }
 }
 
-private fun shortMinutes(seconds: Long): String {
-    val m = seconds / 60
-    return if (m < 60) "${m}m" else "${m / 60}h${if (m % 60 >= 10) " ${m % 60}" else ""}"
-}
-
 @Composable
-private fun WeekChart(week: List<DayStat>) {
-    val max = (week.maxOfOrNull { it.seconds } ?: 0L).coerceAtLeast(60L)
-    val barMax = 76
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
-        week.forEachIndexed { i, day ->
-            val isToday = i == week.lastIndex
-            val frac = day.seconds.toFloat() / max
-            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                if (day.seconds >= 60) {
-                    Text(shortMinutes(day.seconds), fontSize = 10.sp, color = if (isToday) Good else TextDim, maxLines = 1)
-                    Spacer(Modifier.height(2.dp))
-                }
-                Box(
-                    Modifier.fillMaxWidth(0.62f)
-                        .height((barMax * frac).coerceAtLeast(3f).dp)
-                        .clip(RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp, bottomStart = 2.dp, bottomEnd = 2.dp))
-                        .background(if (isToday) Good else Good.copy(alpha = 0.35f)),
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    day.date.dayOfWeek.getDisplayName(TextStyle.NARROW, Locale.getDefault()),
-                    color = if (isToday) Color.White else TextDim, fontSize = 11.sp,
-                )
-            }
+private fun NotifRow(onAllow: () -> Unit, onDismiss: () -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Surface1)
+            .padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+    ) {
+        Icon(Icons.Filled.Notifications, null, tint = TextDim, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(10.dp))
+        Text(stringResource(R.string.notif_row), fontSize = 14.sp, modifier = Modifier.weight(1f))
+        TextButton(onClick = onAllow) { Text(stringResource(R.string.allow), color = Brand) }
+        IconButton(onClick = onDismiss) {
+            Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.no_thanks), tint = TextDim, modifier = Modifier.size(18.dp))
         }
     }
 }
@@ -310,30 +326,84 @@ private fun WeekChart(week: List<DayStat>) {
 @Composable
 private fun SectionTitle(text: String) {
     Text(
-        text, fontWeight = FontWeight.SemiBold, fontSize = 15.sp,
-        modifier = Modifier.padding(top = 8.dp, start = 4.dp).semantics { heading() },
+        text, color = TextDim, fontWeight = FontWeight.SemiBold, fontSize = 13.sp,
+        modifier = Modifier.padding(top = 16.dp, start = 4.dp, bottom = 2.dp).semantics { heading() },
     )
 }
 
 @Composable
-fun AppCard(row: AppRow, settings: Settings, interactive: Boolean = true) {
+private fun AppIcon(row: AppRow, size: androidx.compose.ui.unit.Dp) {
     val ctx = LocalContext.current
-    val app = row.app
-    val installed = row.pkg != null
     val icon = remember(row.pkg) { row.pkg?.let { Sys.icon(ctx, it) } }
+    if (icon != null) {
+        Image(icon, contentDescription = null, modifier = Modifier.size(size).clip(RoundedCornerShape(size * 0.25f)))
+    } else {
+        Box(
+            Modifier.size(size).clip(RoundedCornerShape(size * 0.25f)).background(Surface2),
+            contentAlignment = Alignment.Center,
+        ) { Text(row.app.name.take(1), fontWeight = FontWeight.Bold, color = TextDim) }
+    }
+}
+
+/** What an app's mode means, in a few words. */
+@Composable
+fun stateLabel(app: TargetApp, mode: Mode): String = when {
+    mode == Mode.BLOCKED -> stringResource(R.string.state_blocked)
+    mode == Mode.NO_REELS -> stringResource(R.string.state_no_reels, app.sectionName)
+    app.kind == Kind.SHORT_FORM_ONLY -> stringResource(R.string.whole_app_feed)
+    else -> stringResource(R.string.state_free)
+}
+
+/** One compact row per app: the switch turns blocking on/off, the row opens the details. */
+@Composable
+private fun AppListItem(row: AppRow, settings: Settings, onClick: () -> Unit) {
+    val app = row.app
     val mode = settings.modeOf(app)
-    val textAlpha = if (installed) 1f else 0.55f
+    val alpha = if (row.pkg != null) 1f else 0.55f
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Surface1)
+            .clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 10.dp),
+    ) {
+        AppIcon(row, 36.dp)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(app.name, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = Color.White.copy(alpha = alpha))
+                if (app.beta) {
+                    Spacer(Modifier.width(6.dp))
+                    Badge(stringResource(R.string.beta), TextDim)
+                }
+            }
+            Text(
+                stateLabel(app, mode), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                color = when (mode) { Mode.BLOCKED -> Brand; Mode.NO_REELS -> Good; else -> TextDim },
+            )
+        }
+        Switch(
+            checked = mode != Mode.FREE,
+            onCheckedChange = { on ->
+                val blockMode = if (app.kind == Kind.SHORT_FORM_ONLY) Mode.BLOCKED else Mode.NO_REELS
+                Repo.setMode(app, if (on) blockMode else Mode.FREE)
+            },
+            colors = SwitchDefaults.colors(
+                checkedTrackColor = if (mode == Mode.BLOCKED) Brand else Good,
+                checkedThumbColor = Color.White,
+            ),
+        )
+    }
+}
+
+/** Full app card with the three modes side by side (used by onboarding to show the choices). */
+@Composable
+fun AppCard(row: AppRow, settings: Settings, interactive: Boolean = true) {
+    val app = row.app
+    val mode = settings.modeOf(app)
+    val textAlpha = if (row.pkg != null) 1f else 0.55f
 
     Card(padding = 14.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            if (icon != null) {
-                Image(icon, contentDescription = null, modifier = Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)))
-            } else {
-                Box(
-                    Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(Surface2),
-                    contentAlignment = Alignment.Center,
-                ) { Text(app.name.take(1), fontWeight = FontWeight.Bold, color = TextDim) }
-            }
+            AppIcon(row, 40.dp)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -344,12 +414,7 @@ fun AppCard(row: AppRow, settings: Settings, interactive: Boolean = true) {
                     }
                 }
                 Text(
-                    when {
-                        mode == Mode.BLOCKED -> stringResource(R.string.state_blocked)
-                        mode == Mode.NO_REELS -> stringResource(R.string.state_no_reels, app.sectionName)
-                        app.kind == Kind.SHORT_FORM_ONLY -> stringResource(R.string.whole_app_feed)
-                        else -> stringResource(R.string.state_free)
-                    },
+                    stateLabel(app, mode),
                     color = when (mode) { Mode.BLOCKED -> Brand; Mode.NO_REELS -> Good; else -> TextDim },
                     fontSize = 13.sp,
                 )
@@ -363,13 +428,13 @@ fun AppCard(row: AppRow, settings: Settings, interactive: Boolean = true) {
         }
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
             options.forEachIndexed { i, (m, label) ->
-                val active = when (m) { Mode.FREE -> Surface2.copy(alpha = 1f); Mode.NO_REELS -> Good; Mode.BLOCKED -> Brand }
+                val active = when (m) { Mode.FREE -> Color(0xFF3A3D48); Mode.NO_REELS -> Good; Mode.BLOCKED -> Brand }
                 SegmentedButton(
                     selected = mode == m,
                     onClick = { if (interactive) Repo.setMode(app, m) },
                     shape = SegmentedButtonDefaults.itemShape(i, options.size),
                     colors = SegmentedButtonDefaults.colors(
-                        activeContainerColor = if (m == Mode.FREE) Color(0xFF3A3D48) else active,
+                        activeContainerColor = active,
                         activeContentColor = if (m == Mode.NO_REELS) Bg else Color.White,
                         activeBorderColor = Color.Transparent,
                         inactiveContainerColor = Surface2,
@@ -384,3 +449,7 @@ fun AppCard(row: AppRow, settings: Settings, interactive: Boolean = true) {
         }
     }
 }
+
+/** App icon, exposed for the details screen. */
+@Composable
+fun AppIconLarge(row: AppRow) = AppIcon(row, 48.dp)

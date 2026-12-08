@@ -44,7 +44,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private enum class Screen { Home, Settings, Diagnostics }
+private enum class Screen { Home, Settings, Diagnostics, Stats, AppDetail }
 
 @Composable
 private fun App(resumeTick: Int) {
@@ -54,11 +54,19 @@ private fun App(resumeTick: Int) {
         return
     }
     var screen by rememberSaveable { mutableStateOf(Screen.Home) }
+    var appId by rememberSaveable { mutableStateOf("") }
     BackHandler(enabled = screen != Screen.Home) {
         screen = if (screen == Screen.Diagnostics) Screen.Settings else Screen.Home
     }
     when (screen) {
-        Screen.Home -> HomeScreen(resumeTick, onSettings = { screen = Screen.Settings })
+        Screen.Home -> HomeScreen(
+            resumeTick,
+            onSettings = { screen = Screen.Settings },
+            onStats = { screen = Screen.Stats },
+            onApp = { appId = it; screen = Screen.AppDetail },
+        )
+        Screen.Stats -> StatsScreen(onBack = { screen = Screen.Home })
+        Screen.AppDetail -> AppDetailScreen(appId, onBack = { screen = Screen.Home })
         Screen.Settings -> SettingsScreen(
             onBack = { screen = Screen.Home },
             onDiagnostics = { screen = Screen.Diagnostics },

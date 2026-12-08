@@ -61,10 +61,11 @@ fun SettingsScreen(onBack: () -> Unit, onDiagnostics: () -> Unit) {
             Text(stringResource(R.string.estimate_title), fontWeight = FontWeight.SemiBold)
             Text(stringResource(R.string.estimate_help), color = TextDim, fontSize = 13.sp)
             Spacer(Modifier.height(12.dp))
-            Text(stringResource(R.string.minutes_per_reel, s.minutesPerReel))
+            Text(stringResource(R.string.seconds_per_reel, s.secondsPerReel))
             Slider(
-                value = s.minutesPerReel.toFloat(), onValueChange = { Repo.setMinutesPerReel(it.roundToInt()) },
-                valueRange = 1f..15f, colors = sliderColors,
+                value = s.secondsPerReel.toFloat(),
+                onValueChange = { Repo.setSecondsPerReel((it / 5).roundToInt() * 5) },
+                valueRange = 5f..60f, steps = 10, colors = sliderColors,
             )
             Text(stringResource(R.string.minutes_per_app, s.minutesPerApp))
             Slider(

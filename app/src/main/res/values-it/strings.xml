@@ -11,6 +11,28 @@
     <string name="enable_button">Attiva</string>
     <string name="restricted_hint">Interruttore grigio? Apri Info app → menu ⋮ → “Consenti impostazioni con limitazioni”, poi riprova.</string>
     <string name="open_app_info">Info app</string>
+    <string name="stopped_hint">Per evitarlo: Info app → Risparmio batteria → Nessuna restrizione, e blocca Unreel nelle app recenti.</string>
+    <string name="power_on_title">Attivo</string>
+    <string name="power_on_sub">Shorts e Reels si chiudono da soli.\nTocca per mettere in pausa.</string>
+    <string name="power_paused_title">In pausa</string>
+    <string name="power_paused_sub">Nessun blocco finché non lo riattivi.\nTocca per riattivare.</string>
+    <string name="power_off_title">Spento</string>
+    <string name="power_off_sub">Serve il permesso di Accessibilità.\nTocca per attivarlo.</string>
+    <string name="power_stopped_title">Fermato da Android</string>
+    <string name="power_stopped_sub">Spegni e riaccendi Unreel in Accessibilità.\nTocca per aprire le impostazioni.</string>
+    <string name="today_none">Ancora nessun reel bloccato</string>
+    <plurals name="today_summary">
+        <item quantity="one">%1$d reel bloccato · %2$s risparmiati</item>
+        <item quantity="other">%1$d reel bloccati · %2$s risparmiati</item>
+    </plurals>
+    <string name="notif_row">Avvisami se Unreel si ferma</string>
+    <string name="stats_title">Statistiche</string>
+    <string name="stats_time_total">Tempo risparmiato in totale</string>
+    <string name="app_not_installed">Non installata su questo telefono</string>
+    <string name="mode_free_desc">%1$s funziona normalmente, senza nessun blocco.</string>
+    <string name="mode_no_reels_desc">%1$s chiusi appena si aprono. Il resto di %2$s funziona normalmente.</string>
+    <string name="mode_blocked_desc">%1$s non si apre: torni subito alla schermata Home.</string>
+    <string name="beta_note">Rilevamento ancora in prova: alcuni %1$s potrebbero non essere chiusi.</string>
 
     <string name="stats_reels">Reel chiusi</string>
     <string name="stats_apps">App bloccate</string>
@@ -18,13 +40,13 @@
     <string name="today">Oggi</string>
     <string name="total">Totale</string>
     <string name="last_7_days">Ultimi 7 giorni</string>
-    <string name="estimate_note">Stima: %1$d min per reel, %2$d min per app bloccata. Puoi cambiarla nelle Impostazioni.</string>
+    <string name="estimate_note">Stima: reel chiusi × %1$d s (durata media di un reel guardato), %2$d min per app bloccata. Puoi cambiarla nelle Impostazioni.</string>
 
     <string name="section_apps">Le tue app</string>
     <string name="whole_app_feed">L’intera app è un feed di video brevi</string>
 
     <string name="settings">Impostazioni</string>
-    <string name="minutes_per_reel">Minuti risparmiati per reel chiuso: %1$d</string>
+    <string name="seconds_per_reel">Durata media di un reel guardato: %1$d s</string>
     <string name="minutes_per_app">Minuti risparmiati per app bloccata: %1$d</string>
     <string name="diagnostics">Diagnostica</string>
     <string name="diagnostics_sub">Aiuta a migliorare il rilevamento quando un’app cambia</string>
@@ -82,9 +104,8 @@
     </plurals>
     <string name="banner_title">%1$s chiuso</string>
     <string name="banner_saved">+%1$s risparmiati · oggi %2$s</string>
-    <string name="banner_saved_today">Oggi %1$s risparmiati</string>
     <string name="estimate_title">Come si conta il tempo risparmiato</string>
-    <string name="estimate_help">Ogni blocco vale i minuti qui sotto. Se riapri subito, viene aggiunto solo il tempo davvero trascorso, così il totale resta onesto.</string>
+    <string name="estimate_help">Tempo risparmiato = reel chiusi × durata media di un reel guardato. Un reel dura circa 30 secondi, ma di solito non si guarda fino alla fine. Se cambi i valori, anche i giorni passati vengono ricalcolati.</string>
     <string name="diag_labels">Includi le etichette sullo schermo</string>
     <string name="diag_labels_sub">Possono contenere nomi o messaggi. Attivala solo se richiesto.</string>
     <string name="skip">Salta</string>
