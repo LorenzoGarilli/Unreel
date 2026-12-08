@@ -42,9 +42,6 @@ import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -343,7 +340,7 @@ private fun PowerButton(power: Power, pausedUntil: Long, now: Long, onClick: () 
 
 /** The classic power symbol: an open ring with a bar through the gap. */
 @Composable
-private fun PowerGlyph(color: Color, modifier: Modifier) {
+fun PowerGlyph(color: Color, modifier: Modifier) {
     Canvas(modifier) {
         val stroke = size.minDimension * 0.11f
         val inset = stroke / 2 + size.minDimension * 0.06f
@@ -429,16 +426,21 @@ fun stateLabel(app: TargetApp, mode: Mode): String = when {
     else -> stringResource(R.string.state_free)
 }
 
-/** One compact row per app: the switch turns blocking on/off, the row opens the details. */
+/**
+ * One compact row per app: the switch turns blocking on/off, the row opens the details.
+ * With [onClick] null it is a non-interactive preview (onboarding).
+ */
 @Composable
-private fun AppListItem(row: AppRow, settings: Settings, onClick: () -> Unit) {
+fun AppListItem(row: AppRow, settings: Settings, onClick: (() -> Unit)?) {
     val app = row.app
     val mode = settings.modeOf(app)
-    val alpha = if (row.pkg != null) 1f else 0.55f
+    val interactive = onClick != null
+    val alpha = if (row.pkg != null || !interactive) 1f else 0.55f
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Surface1)
-            .clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 10.dp),
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .padding(horizontal = 14.dp, vertical = 10.dp),
     ) {
         AppIcon(row, 36.dp)
         Spacer(Modifier.width(12.dp))
@@ -457,7 +459,7 @@ private fun AppListItem(row: AppRow, settings: Settings, onClick: () -> Unit) {
         }
         Switch(
             checked = mode != Mode.FREE,
-            onCheckedChange = { on ->
+            onCheckedChange = if (!interactive) null else { on ->
                 val blockMode = if (app.kind == Kind.SHORT_FORM_ONLY) Mode.BLOCKED else Mode.NO_REELS
                 Repo.setMode(app, if (on) blockMode else Mode.FREE)
             },
@@ -466,62 +468,6 @@ private fun AppListItem(row: AppRow, settings: Settings, onClick: () -> Unit) {
                 checkedThumbColor = Color.White,
             ),
         )
-    }
-}
-
-/** Full app card with the three modes side by side (used by onboarding to show the choices). */
-@Composable
-fun AppCard(row: AppRow, settings: Settings, interactive: Boolean = true) {
-    val app = row.app
-    val mode = settings.modeOf(app)
-    val textAlpha = if (row.pkg != null) 1f else 0.55f
-
-    Card(padding = 14.dp) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            AppIcon(row, 40.dp)
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(app.name, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, color = Color.White.copy(alpha = textAlpha))
-                    if (app.beta) {
-                        Spacer(Modifier.width(6.dp))
-                        Badge(stringResource(R.string.beta), TextDim)
-                    }
-                }
-                Text(
-                    stateLabel(app, mode),
-                    color = when (mode) { Mode.BLOCKED -> Brand; Mode.NO_REELS -> Good; else -> TextDim },
-                    fontSize = 13.sp,
-                )
-            }
-        }
-        Spacer(Modifier.height(12.dp))
-        val options = buildList {
-            add(Mode.FREE to stringResource(R.string.mode_free))
-            if (app.kind == Kind.SHORTS_SECTION) add(Mode.NO_REELS to stringResource(R.string.mode_no_reels, app.sectionName))
-            add(Mode.BLOCKED to stringResource(R.string.mode_blocked))
-        }
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            options.forEachIndexed { i, (m, label) ->
-                val active = when (m) { Mode.FREE -> Color(0xFF3A3D48); Mode.NO_REELS -> Good; Mode.BLOCKED -> Brand }
-                SegmentedButton(
-                    selected = mode == m,
-                    onClick = { if (interactive) Repo.setMode(app, m) },
-                    shape = SegmentedButtonDefaults.itemShape(i, options.size),
-                    colors = SegmentedButtonDefaults.colors(
-                        activeContainerColor = active,
-                        activeContentColor = if (m == Mode.NO_REELS) Bg else Color.White,
-                        activeBorderColor = Color.Transparent,
-                        inactiveContainerColor = Surface2,
-                        inactiveContentColor = TextDim,
-                        inactiveBorderColor = Color.Transparent,
-                    ),
-                    icon = {},
-                ) {
-                    Text(label, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = if (mode == m) FontWeight.SemiBold else FontWeight.Normal)
-                }
-            }
-        }
     }
 }
 
