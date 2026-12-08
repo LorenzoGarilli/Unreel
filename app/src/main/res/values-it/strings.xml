@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="service_label">Unreel – blocco reel</string>
+    <string name="service_summary">Chiude automaticamente Reel, Shorts e altri feed di video brevi.</string>
+    <string name="service_description">Unreel usa il servizio di Accessibilità solo per riconoscere quando si apre una schermata di video brevi (YouTube Shorts, Instagram Reels…) nelle app che hai scelto, e chiuderla o bloccare l’app. Osserva solo quelle app, legge la struttura dello schermo in memoria e non raccoglie, salva o condivide alcun dato personale.</string>
+    <string name="toast_reel_blocked">%1$s chiuso · +%2$s risparmiati</string>
+
+    <string name="tagline">Basta scrolling a vuoto.</string>
+    <string name="protection_off_title">Protezione disattivata</string>
+    <string name="protection_off_body">Unreel ha bisogno del permesso di Accessibilità per riconoscere i video brevi e chiuderli.</string>
+    <string name="protection_on_title">Protezione attiva</string>
+    <string name="protection_on_body">%1$d app sotto controllo. Nessun dato lascia il telefono.</string>
+    <string name="enable_button">Attiva</string>
+    <string name="restricted_hint">Interruttore grigio? Apri Info app → menu ⋮ → “Consenti impostazioni con limitazioni”, poi riprova.</string>
+    <string name="open_app_info">Info app</string>
+
+    <string name="stats_reels">Reel chiusi</string>
+    <string name="stats_apps">App bloccate</string>
+    <string name="stats_time">Tempo risparmiato</string>
+    <string name="today">Oggi</string>
+    <string name="total">Totale</string>
+    <string name="last_7_days">Ultimi 7 giorni</string>
+    <string name="estimate_note">Stima: %1$d min per reel, %2$d min per app bloccata. Puoi cambiarla nelle Impostazioni.</string>
+
+    <string name="section_apps">Le tue app</string>
+    <string name="section_other_apps">Non installate</string>
+    <string name="block_section">Blocca %1$s</string>
+    <string name="block_app">Blocca l’intera app</string>
+    <string name="whole_app_feed">L’intera app è un feed di video brevi</string>
+    <string name="app_blocked_badge">Bloccata</string>
+
+    <string name="settings">Impostazioni</string>
+    <string name="minutes_per_reel">Minuti risparmiati per reel chiuso: %1$d</string>
+    <string name="minutes_per_app">Minuti risparmiati per app bloccata: %1$d</string>
+    <string name="show_toast">Mostra un avviso quando un reel viene chiuso</string>
+    <string name="diagnostics">Diagnostica</string>
+    <string name="diagnostics_sub">Aiuta a migliorare il rilevamento quando un’app cambia</string>
+    <string name="reset_stats">Azzera contatori</string>
+    <string name="reset_confirm">Azzerare tutti i contatori?</string>
+    <string name="reset">Azzera</string>
+    <string name="privacy_note">Unreel funziona completamente offline. Niente account, niente pubblicità, niente tracciamento.</string>
+
+    <string name="disclosure_title">Prima di attivarlo</string>
+    <string name="disclosure_body">Unreel usa il servizio di Accessibilità di Android per:\n\n• riconoscere quando si apre una schermata Reel / Shorts nelle app che hai selezionato;\n• premere Indietro per chiuderla, o portarti alla schermata Home se hai bloccato l’intera app.\n\nOsserva solo le app di questa lista. Il contenuto dello schermo viene analizzato sul dispositivo, in memoria, e non viene mai salvato, raccolto o condiviso.\n\nNella prossima schermata scegli “Unreel” e attivalo.</string>
+    <string name="agree">Accetto</string>
+    <string name="cancel">Annulla</string>
+
+    <string name="blocked_title">%1$s è bloccata</string>
+    <string name="blocked_body">Hai deciso di tenere chiusa questa app. Ottima scelta.</string>
+    <string name="blocked_saved">Tempo che ti sei ripreso finora</string>
+    <string name="blocked_home">Torna alla Home</string>
+    <string name="blocked_change">Apri Unreel</string>
+
+    <string name="diag_title">Diagnostica</string>
+    <string name="diag_enable">Cattura struttura schermo</string>
+    <string name="diag_help">1. Attiva la cattura.\n2. Apri l’app e vai nella schermata Reel/Shorts (se serve, disattiva temporaneamente il blocco per quell’app).\n3. Torna qui e tocca Condividi per inviare il report.\nVengono catturati solo id e etichette degli elementi delle app supportate, tenuti solo in memoria.</string>
+    <string name="diag_share">Condividi report</string>
+    <string name="diag_empty">Ancora nessuna cattura.</string>
+    <string name="diag_detected">Rilevato: %1$s</string>
+    <string name="diag_not_detected">Nessun reel rilevato</string>
+    <string name="diag_log">Eventi recenti</string>
+    <string name="back">Indietro</string>
+</resources>
