@@ -16,7 +16,13 @@
     <string name="power_on_title">On</string>
     <string name="power_on_sub">Shorts and Reels close on their own.\nTap to pause.</string>
     <string name="power_paused_title">Paused</string>
-    <string name="power_paused_sub">Nothing is blocked until you turn it back on.\nTap to resume.</string>
+    <string name="power_paused_sub">Resumes by itself at %1$s (in %2$s).\nTap to resume now.</string>
+    <string name="pause_title">Pause blocking?</string>
+    <string name="pause_5">5 minutes</string>
+    <string name="pause_15">15 minutes</string>
+    <string name="pause_60">1 hour</string>
+    <string name="pause_body">Shorts and Reels won’t be closed for the time you pick, then Unreel turns back on by itself.</string>
+    <string name="pause_wait">Take a moment… you can choose in %1$d s</string>
     <string name="power_off_title">Off</string>
     <string name="power_off_sub">Unreel needs the Accessibility permission.\nTap to turn it on.</string>
     <string name="power_stopped_title">Stopped by Android</string>

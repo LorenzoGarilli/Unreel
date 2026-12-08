@@ -81,7 +81,7 @@ class UnreelAccessibilityService : AccessibilityService() {
         val pkg = event.packageName?.toString() ?: return
         val app = AppCatalog.forPackage(pkg) ?: return
         val settings = Repo.settings.value
-        if (settings.paused) return
+        if (settings.isPaused()) return
 
         if (settings.isAppBlocked(app)) {
             blockApp(app, pkg)
@@ -125,7 +125,7 @@ class UnreelAccessibilityService : AccessibilityService() {
         if (deep) { lastDeepAt = now; forceDeep = false }
         val match = try { ReelDetector.detect(A11yNode(root), app, pkg, deep) } catch (_: Exception) { null }
         val settings = Repo.settings.value
-        if (settings.paused || !settings.isReelBlocked(app)) return  // changed since the check was scheduled
+        if (settings.isPaused() || !settings.isReelBlocked(app)) return  // changed since the check was scheduled
         if (settings.diagnostics) maybeSnapshot(pkg, match?.reason, force = match != null)
 
         if (match == null) {

@@ -105,7 +105,15 @@ class ScreenshotTour {
         scenario = ActivityScenario.launch(MainActivity::class.java)
         shot("03_home_on")
         compose.onNodeWithContentDescription("Attivo", substring = true).performClick()
-        shot("03b_home_paused")
+        compose.mainClock.autoAdvance = false
+        compose.mainClock.advanceTimeBy(1_500)
+        shot("03a_pause_wait")
+        compose.mainClock.advanceTimeBy(5_000)
+        shot("03b_pause_choose")
+        compose.onNodeWithText("15 minuti").performClick()
+        compose.mainClock.advanceTimeBy(1_000)
+        shot("03c_home_paused")
+        compose.mainClock.autoAdvance = true
         compose.onNodeWithContentDescription("In pausa", substring = true).performClick()
         compose.onNodeWithText("Non installate (4)").performScrollTo().performClick()
         compose.onNode(hasScrollAction()).performScrollToIndex(10)

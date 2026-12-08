@@ -2,6 +2,12 @@ package app.unreel.ui
 
 import android.Manifest
 import android.os.Build
+import android.text.format.DateFormat
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import java.util.Date
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateColorAsState
@@ -107,12 +113,23 @@ fun HomeScreen(
     // since right after the app starts the system may still be binding it.
     var graceOver by remember(resumeTick) { mutableStateOf(false) }
     LaunchedEffect(resumeTick) { delay(1500); graceOver = true }
+    // Ticks once a second only while paused, so the countdown moves and the button turns green
+    // again by itself when the pause ends.
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(settings.pausedUntil, resumeTick) {
+        now = System.currentTimeMillis()
+        while (now < settings.pausedUntil) {
+            delay(1000)
+            now = System.currentTimeMillis()
+        }
+    }
     val power = when {
         !enabled -> Power.OFF
         !running && graceOver -> Power.STOPPED
-        settings.paused -> Power.PAUSED
+        settings.isPaused(now) -> Power.PAUSED
         else -> Power.ON
     }
+    var showPause by remember { mutableStateOf(false) }
     val rows = remember(resumeTick) { AppCatalog.apps.map { AppRow(it, Sys.installedPackage(ctx, it)) } }
     val installed = rows.filter { it.pkg != null }
     val missing = rows.filter { it.pkg == null }
@@ -133,10 +150,12 @@ fun HomeScreen(
         item {
             PowerButton(
                 power = power,
+                pausedUntil = settings.pausedUntil,
+                now = now,
                 onClick = {
                     when (power) {
-                        Power.ON -> Repo.setPaused(true)
-                        Power.PAUSED -> Repo.setPaused(false)
+                        Power.ON -> showPause = true
+                        Power.PAUSED -> Repo.resume()
                         Power.OFF -> showDisclosure = true
                         Power.STOPPED -> Sys.openAccessibilitySettings(ctx)
                     }
@@ -183,7 +202,59 @@ fun HomeScreen(
             onDismiss = { showDisclosure = false },
         )
     }
+    if (showPause) {
+        PauseDialog(
+            onPause = { minutes -> showPause = false; Repo.pauseFor(minutes) },
+            onDismiss = { showPause = false },
+        )
+    }
 }
+
+/**
+ * Pausing is a moment of temptation: a few seconds of wait before the choices appear, and the
+ * pause always ends by itself.
+ */
+@Composable
+private fun PauseDialog(onPause: (minutes: Int) -> Unit, onDismiss: () -> Unit) {
+    var wait by remember { mutableIntStateOf(PAUSE_WAIT_SECONDS) }
+    LaunchedEffect(Unit) {
+        while (wait > 0) {
+            delay(1000)
+            wait--
+        }
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.pause_title)) },
+        text = {
+            Column {
+                Text(stringResource(R.string.pause_body), color = TextDim)
+                Spacer(Modifier.height(16.dp))
+                if (wait > 0) {
+                    Text(
+                        stringResource(R.string.pause_wait, wait), color = TextDim, fontSize = 13.sp,
+                        textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp),
+                    )
+                } else {
+                    // Stacked full-width buttons: side by side they don't fit narrow dialogs.
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                        PAUSE_OPTIONS.forEach { (minutes, label) ->
+                            OutlinedButton(onClick = { onPause(minutes) }, modifier = Modifier.fillMaxWidth()) {
+                                Text(stringResource(label), color = Color.White)
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        containerColor = Surface1,
+    )
+}
+
+private const val PAUSE_WAIT_SECONDS = 5
+private val PAUSE_OPTIONS = listOf(5 to R.string.pause_5, 15 to R.string.pause_15, 60 to R.string.pause_60)
 
 @Composable
 private fun Header(onSettings: () -> Unit) {
@@ -202,7 +273,8 @@ private fun Header(onSettings: () -> Unit) {
 
 /** The big round on/pause button, with what it means right below. */
 @Composable
-private fun PowerButton(power: Power, onClick: () -> Unit) {
+private fun PowerButton(power: Power, pausedUntil: Long, now: Long, onClick: () -> Unit) {
+    val ctx = LocalContext.current
     val haptics = LocalHapticFeedback.current
     val accent by animateColorAsState(
         when (power) { Power.ON -> Good; Power.PAUSED -> TextDim; else -> Brand }, label = "accent",
@@ -223,14 +295,17 @@ private fun PowerButton(power: Power, onClick: () -> Unit) {
             Power.STOPPED -> R.string.power_stopped_title
         },
     )
-    val subtitle = stringResource(
-        when (power) {
-            Power.ON -> R.string.power_on_sub
-            Power.PAUSED -> R.string.power_paused_sub
-            Power.OFF -> R.string.power_off_sub
-            Power.STOPPED -> R.string.power_stopped_sub
-        },
-    )
+    val subtitle = when (power) {
+        Power.ON -> stringResource(R.string.power_on_sub)
+        Power.PAUSED -> stringResource(
+            R.string.power_paused_sub,
+            DateFormat.getTimeFormat(ctx).format(Date(pausedUntil)),
+            // Round up: "1 min" left until the very last minute, then seconds.
+            formatDuration(((pausedUntil - now).coerceAtLeast(0) + 999) / 1000),
+        )
+        Power.OFF -> stringResource(R.string.power_off_sub)
+        Power.STOPPED -> stringResource(R.string.power_stopped_sub)
+    }
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier.fillMaxWidth().padding(top = 24.dp, bottom = 20.dp),

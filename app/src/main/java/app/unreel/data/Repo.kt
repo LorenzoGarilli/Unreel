@@ -29,11 +29,13 @@ data class Settings(
     /** Notify when the service turns off while it should be on. */
     val alertWhenOff: Boolean = true,
     /**
-     * Blocking paused from the app's main button. The accessibility service stays enabled (an
-     * app can't turn it on or off by itself), it just ignores everything until resumed.
+     * Blocking paused from the app's main button until this time (epoch ms); it resumes by
+     * itself afterwards. The accessibility service stays enabled (an app can't turn it on or off
+     * by itself), it just ignores everything while paused.
      */
-    val paused: Boolean = false,
+    val pausedUntil: Long = 0L,
 ) {
+    fun isPaused(now: Long = System.currentTimeMillis()) = now < pausedUntil
     fun isReelBlocked(app: TargetApp) = app.id in reelBlocked
     fun isAppBlocked(app: TargetApp) = app.id in appBlocked
     fun modeOf(app: TargetApp) = when {
@@ -98,7 +100,7 @@ object Repo {
             diagLabels = prefs.getBoolean("diag_labels", false),
             onboarded = prefs.getBoolean("onboarded", false),
             alertWhenOff = prefs.getBoolean("alert_off", true),
-            paused = prefs.getBoolean("paused", false),
+            pausedUntil = prefs.getLong("paused_until", 0L),
         )
         val s = _settings.value
         // Time is derived from the counters, so changing the average re-computes the history too.
@@ -131,7 +133,10 @@ object Repo {
     fun setDiagLabels(v: Boolean) = prefs.edit().putBoolean("diag_labels", v).apply()
     fun setOnboarded(v: Boolean) = prefs.edit().putBoolean("onboarded", v).apply()
     fun setAlertWhenOff(v: Boolean) = prefs.edit().putBoolean("alert_off", v).apply()
-    fun setPaused(v: Boolean) = prefs.edit().putBoolean("paused", v).apply()
+    /** Pauses blocking for [minutes]; it resumes by itself afterwards. */
+    fun pauseFor(minutes: Int) =
+        prefs.edit().putLong("paused_until", System.currentTimeMillis() + minutes * 60_000L).remove("paused").apply()
+    fun resume() = prefs.edit().putLong("paused_until", 0L).remove("paused").apply()
 
     // --- protection watch state (not shown in UI) ---
     /** True once the service has run: from then on, finding it off is worth an alert. */
@@ -218,6 +223,7 @@ fun formatDuration(seconds: Long): String {
     val s = seconds % 60
     return when {
         h >= 24 -> "${h / 24} ${if (java.util.Locale.getDefault().language == "it") "g" else "d"} ${h % 24} h"
+        h > 0 && m == 0L -> "$h h"
         h > 0 -> "$h h $m min"
         // Seconds matter while the total is small: 20 s per reel adds up slowly.
         m in 1..9 && s > 0 -> "$m min $s s"
