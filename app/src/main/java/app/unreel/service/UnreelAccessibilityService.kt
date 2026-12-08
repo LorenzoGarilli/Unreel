@@ -36,11 +36,7 @@ class UnreelAccessibilityService : AccessibilityService() {
     // --- reel blocking state ---
     private var pendingCheckPkg: String? = null
     private var forceDeep = true
-    private var inReelEpisode = false
-    private var lastBackAt = 0L
-    private var backsInEpisode = 0
-    private var episodeStartAt = 0L
-    private var goneLogged = true
+    private val episodes = EpisodeTracker()
     private var lastSkipLogAt = 0L
 
     // --- app blocking state ---
@@ -133,26 +129,20 @@ class UnreelAccessibilityService : AccessibilityService() {
         if (settings.diagnostics) maybeSnapshot(pkg, match?.reason, force = match != null)
 
         if (match == null) {
-            if (inReelEpisode && !goneLogged) {
-                goneLogged = true
-                Log.d(TAG, "viewer gone $pkg ${now - episodeStartAt}ms after detection, actions=$backsInEpisode")
+            if (episodes.onNoMatch(now)) {
+                Log.d(TAG, "viewer gone $pkg ${now - episodes.startedAt}ms after detection, actions=${episodes.actions}")
             }
-            if (inReelEpisode && now - lastBackAt > 1500) inReelEpisode = false
             return
         }
-        // Let the previous Back finish its transition before trying again.
-        if (now - lastBackAt < 700) {
-            Log.d(TAG, "still on viewer $pkg ${now - lastBackAt}ms after action, waiting (deep=$deep)")
+        val decision = episodes.onMatch(now)
+        if (decision.action == EpisodeTracker.Action.WAIT) {
+            Log.d(TAG, "still on viewer $pkg, waiting for the last action to settle (deep=$deep)")
             scheduleCheck(pkg, 750)
             return
         }
 
-        // A new episode starts unless we are still fighting the same viewer (Backs < 4 s apart).
-        if (!inReelEpisode || now - lastBackAt > 4000) {
-            inReelEpisode = true
-            backsInEpisode = 0
-            episodeStartAt = now
-            goneLogged = false
+        // Every opening of the viewer (including a reopen right after closing) counts once.
+        if (decision.newEpisode) {
             Log.d(TAG, "detected $pkg ${match.reason} deep=$deep")
             Repo.recordReelBlocked()
             val secs = settings.secondsPerReel.toLong()
@@ -164,12 +154,10 @@ class UnreelAccessibilityService : AccessibilityService() {
                 )
             }
         }
-        backsInEpisode++
         // If Back doesn't get us out (e.g. Shorts opened from a deep link), fall back to Home.
-        val action = if (backsInEpisode > 3) GLOBAL_ACTION_HOME else GLOBAL_ACTION_BACK
-        val ok = performGlobalAction(action)
-        Log.d(TAG, "${if (action == GLOBAL_ACTION_HOME) "HOME" else "BACK"} #$backsInEpisode $pkg ok=$ok +${now - episodeStartAt}ms (${match.reason})")
-        lastBackAt = now
+        val home = decision.action == EpisodeTracker.Action.HOME
+        val ok = performGlobalAction(if (home) GLOBAL_ACTION_HOME else GLOBAL_ACTION_BACK)
+        Log.d(TAG, "${if (home) "HOME" else "BACK"} #${decision.attempt} $pkg ok=$ok +${now - episodes.startedAt}ms (${match.reason})")
         // Verify we actually left the viewer even if no further events arrive.
         handler.postDelayed({ scheduleCheck(pkg, 0) }, 900)
     }
