@@ -25,6 +25,8 @@ data class DetectionRule(
     val idKeywords: List<String> = emptyList(),
     val idExcludes: List<String> = emptyList(),
     val descKeywords: List<String> = emptyList(),
+    /** Whole content description (lowercase), for apps whose resource ids are obfuscated. */
+    val descExact: List<String> = emptyList(),
     val minCoverage: Float = 0.55f,
 )
 
@@ -89,11 +91,10 @@ object AppCatalog {
             packages = listOf("com.facebook.katana"),
             kind = Kind.SHORTS_SECTION,
             beta = true,
-            rule = DetectionRule(
-                idKeywords = listOf("reels_viewer", "reel_viewer", "fb_shorts", "reels_player"),
-                idExcludes = listOf("tray", "thumbnail", "unit"),
-                descKeywords = listOf("reels viewer", "reel di ", "visualizzatore reel", "reels player"),
-            ),
+            // Ids are obfuscated ("(name removed)"). The full-screen viewer, both in the Reels
+            // tab and when a reel is opened from the feed, is a Button described exactly "Reel"
+            // (Facebook 2026-12, same in Italian and English).
+            rule = DetectionRule(descExact = listOf("reel"), minCoverage = 0.7f),
         ),
         TargetApp(
             id = "snapchat",

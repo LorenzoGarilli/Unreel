@@ -38,7 +38,7 @@ object ReelDetector {
             }
         }
 
-        if (!deep || (rule.idKeywords.isEmpty() && rule.descKeywords.isEmpty())) return null
+        if (!deep || (rule.idKeywords.isEmpty() && rule.descKeywords.isEmpty() && rule.descExact.isEmpty())) return null
 
         // 2) Fallback: walk the tree looking for keyword ids / descriptions on a large node.
         var visited = 0
@@ -55,6 +55,12 @@ object ReelDetector {
                 if (rule.idKeywords.any { it in id } && rule.idExcludes.none { it in id } &&
                     coverage(n) >= rule.minCoverage
                 ) return Match("id~$id")
+            }
+            if (rule.descExact.isNotEmpty()) {
+                val desc = n.contentDescription?.toString()?.trim()?.lowercase()
+                if (desc != null && desc in rule.descExact && coverage(n) >= rule.minCoverage) {
+                    return Match("desc=$desc")
+                }
             }
             if (rule.descKeywords.isNotEmpty()) {
                 val desc = (n.contentDescription ?: n.text)?.toString()?.lowercase()

@@ -80,6 +80,26 @@ class ReelDetectorTest {
         assertNull(ReelDetector.detect(grid, ig, IG))
     }
 
+    @Test fun facebookReelViewerDetectedByDescriptionOnly() {
+        val fb = AppCatalog.byId("facebook")!!
+        val FB = "com.facebook.katana"
+        // Real shape from Facebook 2026-12: obfuscated ids, viewer is a Button "Reel".
+        val viewer = Fake(bounds = screen, children = listOf(
+            Fake(bounds = Box(0, 104, 1080, 2116), contentDescription = "Reel", children = listOf(
+                Fake(bounds = Box(0, 104, 1080, 2116), contentDescription = "Video"),
+            )),
+            Fake(id(FB, "(name removed)"), Box(180, 2116, 360, 2270), contentDescription = "Reels, tab 2 su 6"),
+        ))
+        assertEquals("desc=reel", ReelDetector.detect(viewer, fb, FB)?.reason)
+
+        // A reel inside the Home feed is a smaller card, and other labels merely mention reels.
+        val feed = Fake(bounds = screen, children = listOf(
+            Fake(bounds = Box(0, 600, 1080, 1700), contentDescription = "Reel"),
+            Fake(bounds = screen, contentDescription = "Visualizza i reel di Qualcuno"),
+        ))
+        assertNull(ReelDetector.detect(feed, fb, FB))
+    }
+
     @Test fun dumpHidesLabelsUnlessAsked() {
         val root = Fake(bounds = screen, children = listOf(
             Fake(id(IG, "message_text"), Box(0, 0, 1080, 200), text = "ciao Marco, ci vediamo alle 8"),
