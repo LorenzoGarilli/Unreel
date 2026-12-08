@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unreel Privacy Policy</title>
+<meta name="claude:search" content="Informativa sulla privacy dell'app Android Unreel, in italiano e inglese. Spiega l'uso del servizio di Accessibilità, i dati salvati solo sul telefono, la diagnostica facoltativa e i diritti dell'utente. Un documento legale semplice, testo scuro su bianco con un riquadro di sintesi in cima.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<style>
+/* VOICE formal document, plain and trustworthy
+   IDEA a well-set legal notice from a small careful developer: summary first, then the detail
+   PICTURE the "In short" panel with four facts, read before anything else
+   COLOUR white ground, near-black ink, the app's coral as the single accent; same at night on near-black
+   TYPE Inter throughout, weight for hierarchy
+   LAYOUT one 720px column, language switch on top, summary panel, numbered-by-heading sections */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0f13);--ink:light-dark(#15171c,#eef0f4);--dim:light-dark(#5a5f6b,#a3a7b3);--rule:light-dark(#e4e6eb,#262932);--panel:light-dark(#fff3f4,#1c1418);--accent:light-dark(#c8243a,#ff6b7a);--blank:light-dark(#fff1c2,#4a3b10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:760px;margin:0 auto;padding:clamp(24px,5vw,56px) max(5vw,16px) 64px}
+.lang{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px}
+.lang a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--rule);border-radius:999px;color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
+.lang a:hover,.lang a:focus-visible{border-color:var(--accent);outline:none}
+h1{font-size:clamp(32px,5vw,44px);line-height:1.08;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
+h2{font-size:21px;line-height:1.25;margin:36px 0 8px;letter-spacing:-.01em}
+h3{font-size:17px;margin:20px 0 4px}
+p,li{max-width:68ch}
+p{margin:0 0 12px}
+ul{padding-left:20px;margin:0 0 12px}
+li{margin-bottom:6px}
+.meta{color:var(--dim);font-size:14px;margin-bottom:24px}
+.short{background:var(--panel);border-radius:16px;padding:20px 22px;margin:8px 0 8px}
+.short h2{margin-top:0;color:var(--accent)}
+.short ul{margin:0}
+.short li{margin-bottom:8px}
+.blank{background:var(--blank);padding:1px 6px;border-radius:4px;font-weight:600}
+a{color:var(--accent)}
+code{font-size:14px;overflow-wrap:anywhere}
+.part{border-top:1px solid var(--rule);margin-top:56px;padding-top:40px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0 12px}
+.scroll{overflow-x:auto}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+</style>
+</head>
+<body>
+<main>
+<nav class="lang" aria-label="Lingua / Language"><a href="#italiano" lang="it">Italiano</a><a href="#english" lang="en">English</a></nav>
+
+<section id="italiano" lang="it">
+<h1>Informativa sulla privacy di Unreel</h1>
+<p class="meta">In vigore dall'8 dicembre 2026 · Ultimo aggiornamento: 8 dicembre 2026</p>
+
+<div class="short">
+<h2>In breve</h2>
+<ul>
+<li><b>Unreel non raccoglie dati personali.</b> Non abbiamo server e l'app non ha nemmeno il permesso di accedere a Internet.</li>
+<li><b>Il servizio di Accessibilità</b> serve solo a riconoscere quando si apre una schermata di video brevi nelle app che hai scelto, e a chiuderla o bloccare l'app. Lo schermo viene analizzato sul telefono, in memoria, e non viene salvato né inviato.</li>
+<li><b>Impostazioni e contatori</b> (reel chiusi, app bloccate, tempo risparmiato) restano sul tuo dispositivo.</li>
+<li><b>Niente account, pubblicità, statistiche d'uso o servizi di terze parti.</b></li>
+</ul>
+</div>
+
+<h2>1. Chi siamo</h2>
+<p>Unreel è sviluppata da <span class="blank">nome dello sviluppatore, da completare</span>. Per qualsiasi domanda su questa informativa scrivi a <span class="blank">email di contatto, da completare</span>.</p>
+
+<h2>2. Come usiamo il servizio di Accessibilità</h2>
+<p>Unreel usa l'API AccessibilityService di Android, che attivi tu nelle impostazioni del telefono, esclusivamente per offrire la sua funzione principale: limitare lo scrolling di video brevi.</p>
+<ul>
+<li><b>Su quali app:</b> il servizio è configurato per ricevere eventi solo da queste app: YouTube, Instagram, Facebook, Snapchat, Reddit, TikTok (comprese TikTok Lite e la versione asiatica), Likee e Kwai. Non osserva nessun'altra app.</li>
+<li><b>Cosa legge:</b> la struttura della schermata visibile (tipo di elemento, identificativo tecnico, dimensioni sullo schermo) per capire se è aperto un lettore di video brevi a tutto schermo, come Shorts o Reels.</li>
+<li><b>Cosa fa:</b> se riconosce quella schermata, esegue l'azione «Indietro» per chiuderla. Se hai bloccato un'app per intero, ti riporta alla schermata Home e mostra una schermata di blocco.</li>
+<li><b>Cosa non fa:</b> non salva, non registra e non trasmette il contenuto dello schermo; non legge cosa scrivi; non usa queste informazioni per pubblicità, profilazione o altri scopi.</li>
+</ul>
+<p>Puoi disattivare il servizio in qualsiasi momento da Impostazioni → Accessibilità → Unreel.</p>
+
+<h2>3. Dati salvati sul tuo dispositivo</h2>
+<p>Per funzionare, Unreel salva nella propria memoria privata del telefono, non accessibile ad altre app:</p>
+<div class="scroll"><table>
+<thead><tr><th>Dato</th><th>Esempio</th><th>Perché</th></tr></thead>
+<tbody>
+<tr><td>Modalità scelta per ogni app</td><td>YouTube: senza Shorts</td><td>Sapere cosa bloccare</td></tr>
+<tr><td>Preferenze</td><td>3 minuti per reel, banner attivo</td><td>Ricordare le tue scelte</td></tr>
+<tr><td>Contatori</td><td>131 reel chiusi, 25 app bloccate</td><td>Mostrarti i risultati</td></tr>
+<tr><td>Totali giornalieri</td><td>8 dicembre: 12 reel, 46 minuti</td><td>Grafico degli ultimi 7 giorni</td></tr>
+</tbody></table></div>
+<p>Questi dati non contengono contenuti delle altre app e non lasciano il dispositivo per opera di Unreel. Se hai attivato il backup di Android, il sistema può includerli nel backup del tuo account Google. Quel backup è gestito da Google secondo le sue condizioni e noi non vi abbiamo accesso.</p>
+
+<h2>4. Verifica delle app installate</h2>
+<p>Unreel controlla se le app elencate sopra sono installate, per mostrarne nome e icona. Non può vedere le altre app presenti sul telefono e non salva né invia questa informazione.</p>
+
+<h2>5. Diagnostica (facoltativa)</h2>
+<p>Nelle impostazioni c'è una funzione di diagnostica, spenta di default, che aiuta a correggere il rilevamento quando un'app cambia aspetto.</p>
+<ul>
+<li>Quando la attivi, Unreel conserva <b>solo in memoria</b> la struttura dell'ultima schermata delle app supportate: identificativi tecnici degli elementi e loro dimensioni. Le etichette visibili sullo schermo, che possono contenere nomi o messaggi, sono escluse, a meno che tu non attivi esplicitamente l'opzione «Includi le etichette».</li>
+<li>Questi dati si cancellano quando disattivi la diagnostica o quando l'app viene chiusa dal sistema.</li>
+<li>Il report lascia il telefono <b>solo se tocchi «Condividi report»</b> e scegli tu l'app e il destinatario. Contiene anche modello del telefono, versione di Android e versioni delle app interessate.</li>
+<li>Se lo invii a noi, lo usiamo solo per migliorare il rilevamento e lo cancelliamo una volta risolto il problema, al più tardi entro 90 giorni.</li>
+</ul>
+
+<h2>6. Cosa non facciamo</h2>
+<ul>
+<li>Non chiediamo il permesso di accesso a Internet: l'app non può inviare dati.</li>
+<li>Non creiamo account e non chiediamo nome, email o numero di telefono.</li>
+<li>Non mostriamo pubblicità e non usiamo statistiche d'uso, raccolta automatica dei crash o SDK di terze parti.</li>
+<li>Non vendiamo e non condividiamo dati con nessuno.</li>
+</ul>
+
+<h2>7. Permessi richiesti</h2>
+<ul>
+<li><b>Servizio di Accessibilità</b> (<code>BIND_ACCESSIBILITY_SERVICE</code>): per le funzioni descritte al punto 2. Lo attivi e disattivi tu.</li>
+<li><b>Visibilità dei pacchetti</b> limitata alle app elencate: per il punto 4.</li>
+</ul>
+
+<h2>8. Minori</h2>
+<p>Unreel non raccoglie dati personali da nessuno, minori compresi. Se usi l'app per un minore, puoi verificarne le impostazioni in qualsiasi momento.</p>
+
+<h2>9. I tuoi diritti e la cancellazione dei dati</h2>
+<p>Tutti i dati di Unreel sono sul tuo dispositivo e li controlli tu:</p>
+<ul>
+<li>Azzera i contatori da Impostazioni → «Azzera contatori».</li>
+<li>Cancella tutti i dati da Impostazioni di Android → App → Unreel → Spazio di archiviazione → Cancella dati.</li>
+<li>Disinstallando l'app, tutti i suoi dati vengono rimossi.</li>
+</ul>
+<p>Poiché non conserviamo dati personali su di te, non abbiamo dati da consultare, correggere o cancellare. Per domande puoi contattarci all'indirizzo indicato al punto 1. Se ti trovi nell'Unione europea, hai comunque diritto di presentare reclamo all'autorità di controllo del tuo Paese; in Italia è il Garante per la protezione dei dati personali (<a href="https://www.garanteprivacy.it">garanteprivacy.it</a>).</p>
+
+<h2>10. Modifiche a questa informativa</h2>
+<p>Se l'informativa cambia, aggiorneremo la data in cima a questa pagina. Se una modifica riguarda i dati trattati dall'app, la segnaleremo anche nell'app o nella sua pagina sul Play Store prima che entri in vigore.</p>
+</section>
+
+<section id="english" lang="en" class="part">
+<h1>Unreel Privacy Policy</h1>
+<p class="meta">Effective 8 December 2026 · Last updated: 8 December 2026</p>
+
+<div class="short">
+<h2>In short</h2>
+<ul>
+<li><b>Unreel collects no personal data.</b> We have no servers, and the app does not even have permission to access the internet.</li>
+<li><b>The Accessibility service</b> is used only to recognize when a short-video screen opens in the apps you selected, and to close it or block the app. The screen is analysed on your phone, in memory, and is never stored or sent.</li>
+<li><b>Your settings and counters</b> (reels closed, apps blocked, time saved) stay on your device.</li>
+<li><b>No accounts, ads, usage analytics or third-party services.</b></li>
+</ul>
+</div>
+
+<h2>1. Who we are</h2>
+<p>Unreel is developed by <span class="blank">developer name, to be completed</span>. For any question about this policy, write to <span class="blank">contact email, to be completed</span>.</p>
+
+<h2>2. How we use the Accessibility service</h2>
+<p>Unreel uses Android's AccessibilityService API, which you turn on in your phone's settings, solely to provide its core feature: limiting short-video scrolling.</p>
+<ul>
+<li><b>Which apps:</b> the service is configured to receive events only from YouTube, Instagram, Facebook, Snapchat, Reddit, TikTok (including TikTok Lite and the Asian edition), Likee and Kwai. It does not observe any other app.</li>
+<li><b>What it reads:</b> the structure of the visible screen (element type, technical identifier, on-screen size) to tell whether a full-screen short-video player such as Shorts or Reels is open.</li>
+<li><b>What it does:</b> when it recognizes that screen, it performs the "Back" action to close it. If you blocked an app entirely, it returns you to the Home screen and shows a block screen.</li>
+<li><b>What it does not do:</b> it does not save, record or transmit screen content; it does not read what you type; it does not use this information for advertising, profiling or any other purpose.</li>
+</ul>
+<p>You can turn the service off at any time in Settings → Accessibility → Unreel.</p>
+
+<h2>3. Data stored on your device</h2>
+<p>To work, Unreel stores the following in its private storage on your phone, which other apps cannot access:</p>
+<div class="scroll"><table>
+<thead><tr><th>Data</th><th>Example</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Mode chosen for each app</td><td>YouTube: no Shorts</td><td>Knowing what to block</td></tr>
+<tr><td>Preferences</td><td>3 minutes per reel, banner on</td><td>Remembering your choices</td></tr>
+<tr><td>Counters</td><td>131 reels closed, 25 apps blocked</td><td>Showing your results</td></tr>
+<tr><td>Daily totals</td><td>8 December: 12 reels, 46 minutes</td><td>The 7-day chart</td></tr>
+</tbody></table></div>
+<p>This data contains no content from other apps, and Unreel never sends it off the device. If you enabled Android backup, the system may include it in your Google account backup. That backup is managed by Google under its own terms, and we have no access to it.</p>
+
+<h2>4. Checking installed apps</h2>
+<p>Unreel checks whether the apps listed above are installed, to show their name and icon. It cannot see the other apps on your phone and does not store or send this information.</p>
+
+<h2>5. Diagnostics (optional)</h2>
+<p>Settings include a diagnostics feature, off by default, that helps fix detection when an app changes its layout.</p>
+<ul>
+<li>When you turn it on, Unreel keeps <b>in memory only</b> the structure of the latest screen of the supported apps: technical identifiers of elements and their sizes. On-screen labels, which may contain names or messages, are excluded unless you explicitly enable "Include on-screen labels".</li>
+<li>This data is cleared when you turn diagnostics off or when the system closes the app.</li>
+<li>The report leaves your phone <b>only if you tap "Share report"</b> and choose the app and the recipient yourself. It also contains your phone model, Android version and the versions of the apps involved.</li>
+<li>If you send it to us, we use it only to improve detection and delete it once the issue is solved, within 90 days at the latest.</li>
+</ul>
+
+<h2>6. What we don't do</h2>
+<ul>
+<li>We don't request internet access: the app cannot send data.</li>
+<li>We don't create accounts or ask for your name, email or phone number.</li>
+<li>We don't show ads or use usage analytics, automatic crash reporting or third-party SDKs.</li>
+<li>We don't sell or share data with anyone.</li>
+</ul>
+
+<h2>7. Permissions</h2>
+<ul>
+<li><b>Accessibility service</b> (<code>BIND_ACCESSIBILITY_SERVICE</code>): for the features in section 2. You turn it on and off.</li>
+<li><b>Package visibility</b> limited to the listed apps: for section 4.</li>
+</ul>
+
+<h2>8. Children</h2>
+<p>Unreel does not collect personal data from anyone, including children. If you set up the app for a child, you can review its settings at any time.</p>
+
+<h2>9. Your rights and deleting your data</h2>
+<p>All of Unreel's data is on your device and under your control:</p>
+<ul>
+<li>Reset the counters in Settings → "Reset counters".</li>
+<li>Delete all data in Android Settings → Apps → Unreel → Storage → Clear data.</li>
+<li>Uninstalling the app removes all of its data.</li>
+</ul>
+<p>Since we hold no personal data about you, there is nothing for us to access, correct or delete. For questions, contact us at the address in section 1. If you are in the European Union, you also have the right to lodge a complaint with your national data protection authority.</p>
+
+<h2>10. Changes to this policy</h2>
+<p>If this policy changes, we will update the date at the top of this page. If a change affects the data the app handles, we will also announce it in the app or on its Play Store page before it takes effect.</p>
+</section>
+</main>
+</body>
+</html>
