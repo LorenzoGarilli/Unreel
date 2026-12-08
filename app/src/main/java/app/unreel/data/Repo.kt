@@ -23,6 +23,8 @@ data class Settings(
     /** Include on-screen labels in diagnostics reports (may contain names). */
     val diagLabels: Boolean = false,
     val onboarded: Boolean = false,
+    /** Notify when the service turns off while it should be on. */
+    val alertWhenOff: Boolean = true,
 ) {
     fun isReelBlocked(app: TargetApp) = app.id in reelBlocked
     fun isAppBlocked(app: TargetApp) = app.id in appBlocked
@@ -87,6 +89,7 @@ object Repo {
             diagnostics = prefs.getBoolean("diagnostics", false),
             diagLabels = prefs.getBoolean("diag_labels", false),
             onboarded = prefs.getBoolean("onboarded", false),
+            alertWhenOff = prefs.getBoolean("alert_off", true),
         )
         val today = LocalDate.now()
         _stats.value = Stats(
@@ -116,6 +119,25 @@ object Repo {
     fun setDiagnostics(v: Boolean) = prefs.edit().putBoolean("diagnostics", v).apply()
     fun setDiagLabels(v: Boolean) = prefs.edit().putBoolean("diag_labels", v).apply()
     fun setOnboarded(v: Boolean) = prefs.edit().putBoolean("onboarded", v).apply()
+    fun setAlertWhenOff(v: Boolean) = prefs.edit().putBoolean("alert_off", v).apply()
+
+    // --- protection watch state (not shown in UI) ---
+    /** True once the service has run: from then on, finding it off is worth an alert. */
+    var expectedOn: Boolean
+        get() = prefs.getBoolean("expected_on", false)
+        set(v) = prefs.edit().putBoolean("expected_on", v).apply()
+    /** An alert was already shown for the current "off" episode: don't repeat it. */
+    var offAlerted: Boolean
+        get() = prefs.getBoolean("off_alerted", false)
+        set(v) = prefs.edit().putBoolean("off_alerted", v).apply()
+    /** Previous check found the service enabled in settings but not running. */
+    var suspectDead: Boolean
+        get() = prefs.getBoolean("suspect_dead", false)
+        set(v) = prefs.edit().putBoolean("suspect_dead", v).apply()
+    /** The notification permission prompt was already shown once. */
+    var notifAsked: Boolean
+        get() = prefs.getBoolean("notif_asked", false)
+        set(v) = prefs.edit().putBoolean("notif_asked", v).apply()
 
     /** Sets the mode of an app in one write: free, sections blocked, or whole app blocked. */
     fun setMode(app: TargetApp, mode: Mode) {

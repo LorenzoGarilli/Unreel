@@ -52,6 +52,7 @@ private val sliderColors @Composable get() = SliderDefaults.colors(
 @Composable
 fun SettingsScreen(onBack: () -> Unit, onDiagnostics: () -> Unit) {
     val s by Repo.settings.collectAsState()
+    val ctx = LocalContext.current
     var confirmReset by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
         TopBar(stringResource(R.string.settings), onBack)
@@ -74,6 +75,20 @@ fun SettingsScreen(onBack: () -> Unit, onDiagnostics: () -> Unit) {
         Spacer(Modifier.height(12.dp))
         Card {
             SwitchRow(stringResource(R.string.show_toast), s.showToast, { Repo.setShowToast(it) })
+            SwitchRow(
+                stringResource(R.string.alert_card_title), s.alertWhenOff, { Repo.setAlertWhenOff(it) },
+                subtitle = stringResource(R.string.alert_setting_sub),
+            )
+        }
+        Spacer(Modifier.height(12.dp))
+        Card(modifier = Modifier.clickable { Sys.openBatterySettings(ctx) }) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.battery_title))
+                    Text(stringResource(R.string.battery_sub), color = TextDim, fontSize = 13.sp)
+                }
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = TextDim)
+            }
         }
         Spacer(Modifier.height(12.dp))
         Card(modifier = Modifier.clickable(onClick = onDiagnostics)) {

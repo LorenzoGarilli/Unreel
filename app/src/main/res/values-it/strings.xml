@@ -101,4 +101,16 @@
     <string name="ob3_point1">Solo le app che scegli tu</string>
     <string name="ob3_point2">Analisi sul telefono, in memoria</string>
     <string name="ob3_point3">Niente account, pubblicità o invii</string>
+
+    <string name="notif_channel">Stato della protezione</string>
+    <string name="notif_off_title">Protezione disattivata</string>
+    <string name="notif_off_body">Unreel non sta più chiudendo i reel. Tocca per riattivarla.</string>
+    <string name="notif_killed_body">Il sistema ha fermato Unreel, probabilmente per risparmiare batteria. Tocca per riattivarla, poi escludila dall’ottimizzazione della batteria.</string>
+    <string name="alert_card_title">Avvisami se la protezione si spegne</string>
+    <string name="alert_card_body">Android può fermare Unreel per risparmiare batteria. Consenti le notifiche e lo saprai subito.</string>
+    <string name="alert_setting_sub">Una notifica se Unreel viene disattivata o fermata dal sistema</string>
+    <string name="allow">Consenti</string>
+    <string name="no_thanks">No grazie</string>
+    <string name="battery_title">Ottimizzazione batteria</string>
+    <string name="battery_sub">Escludi Unreel così il sistema non la ferma</string>
 </resources>

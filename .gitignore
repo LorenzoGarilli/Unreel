@@ -6,3 +6,4 @@ local.properties
 *.jks
 *.apk
 *.bundle
+!app/debug.keystore

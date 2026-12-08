@@ -18,6 +18,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import app.unreel.data.Repo
+import app.unreel.service.ProtectionWatch
 
 class MainActivity : ComponentActivity() {
     private val resumeTick = mutableIntStateOf(0)
@@ -26,6 +27,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         Repo.init(this)
+        ProtectionWatch.schedule(this)
         setContent {
             UnreelTheme {
                 Box(Modifier.fillMaxSize().background(Bg).systemBarsPadding()) {

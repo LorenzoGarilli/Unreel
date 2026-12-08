@@ -103,4 +103,16 @@
     <string name="ob3_point1">Only the apps you choose</string>
     <string name="ob3_point2">Analysed on your phone, in memory</string>
     <string name="ob3_point3">No account, no ads, nothing sent</string>
+
+    <string name="notif_channel">Protection status</string>
+    <string name="notif_off_title">Protection is off</string>
+    <string name="notif_off_body">Unreel is no longer closing reels. Tap to turn it back on.</string>
+    <string name="notif_killed_body">The system stopped Unreel, probably to save battery. Tap to turn it back on, then exclude it from battery optimization.</string>
+    <string name="alert_card_title">Tell me if protection turns off</string>
+    <string name="alert_card_body">Android can stop Unreel to save battery. Allow notifications and you’ll know right away.</string>
+    <string name="alert_setting_sub">A notification if Unreel is turned off or stopped by the system</string>
+    <string name="allow">Allow</string>
+    <string name="no_thanks">No thanks</string>
+    <string name="battery_title">Battery optimization</string>
+    <string name="battery_sub">Exclude Unreel so the system doesn’t stop it</string>
 </resources>

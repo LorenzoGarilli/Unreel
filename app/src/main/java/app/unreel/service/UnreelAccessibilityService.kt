@@ -56,6 +56,14 @@ class UnreelAccessibilityService : AccessibilityService() {
         Repo.init(this)
         banner = Banner(this)
         running = true
+        ProtectionWatch.onServiceStarted(this)
+        ProtectionWatch.schedule(this)
+    }
+
+    override fun onUnbind(intent: Intent?): Boolean {
+        running = false
+        ProtectionWatch.onServiceStopped(this)
+        return super.onUnbind(intent)
     }
 
     override fun onDestroy() {

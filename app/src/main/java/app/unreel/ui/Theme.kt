@@ -59,6 +59,23 @@ object Sys {
         ctx.startActivity(intent)
     }
 
+    fun canNotify(ctx: Context): Boolean =
+        androidx.core.app.NotificationManagerCompat.from(ctx).areNotificationsEnabled()
+
+    fun openNotificationSettings(ctx: Context) {
+        ctx.startActivity(
+            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
+    }
+
+    /** System list of battery optimizations (no special permission needed, Play-policy safe). */
+    fun openBatterySettings(ctx: Context) {
+        val intent = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        try { ctx.startActivity(intent) } catch (_: Exception) { openAppInfo(ctx) }
+    }
+
     fun openAppInfo(ctx: Context) {
         ctx.startActivity(
             Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${ctx.packageName}"))

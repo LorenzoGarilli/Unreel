@@ -1,5 +1,9 @@
 package app.unreel.ui
 
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -22,6 +26,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -79,6 +84,11 @@ fun HomeScreen(resumeTick: Int, onSettings: () -> Unit) {
     val missing = rows.filter { it.pkg == null }
     var showDisclosure by remember { mutableStateOf(false) }
     var showMissing by rememberSaveable { mutableStateOf(false) }
+    var notifGranted by remember(resumeTick) { mutableStateOf(Sys.canNotify(ctx)) }
+    val askNotif = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        notifGranted = granted
+        Repo.notifAsked = true
+    }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -93,6 +103,18 @@ fun HomeScreen(resumeTick: Int, onSettings: () -> Unit) {
                 onEnable = { showDisclosure = true },
                 onAppInfo = { Sys.openAppInfo(ctx) },
             )
+        }
+        if (enabled && settings.alertWhenOff && !notifGranted) {
+            item {
+                AlertCard(
+                    onAllow = {
+                        // After a permanent "deny" Android won't show the prompt again: open settings instead.
+                        if (Repo.notifAsked && Build.VERSION.SDK_INT >= 33) Sys.openNotificationSettings(ctx)
+                        else askNotif.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    },
+                    onDismiss = { Repo.setAlertWhenOff(false) },
+                )
+            }
         }
         item { StatsCard(stats, settings) }
         item { SectionTitle(stringResource(R.string.section_apps)) }
@@ -128,6 +150,25 @@ fun HomeScreen(resumeTick: Int, onSettings: () -> Unit) {
             onAgree = { showDisclosure = false; Sys.openAccessibilitySettings(ctx) },
             onDismiss = { showDisclosure = false },
         )
+    }
+}
+
+@Composable
+private fun AlertCard(onAllow: () -> Unit, onDismiss: () -> Unit) {
+    Card(padding = 16.dp) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Filled.Notifications, null, tint = Brand, modifier = Modifier.size(22.dp))
+            Spacer(Modifier.width(10.dp))
+            Text(stringResource(R.string.alert_card_title), fontWeight = FontWeight.SemiBold)
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(stringResource(R.string.alert_card_body), color = TextDim, fontSize = 14.sp)
+        Spacer(Modifier.height(10.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Button(onClick = onAllow) { Text(stringResource(R.string.allow)) }
+            Spacer(Modifier.width(8.dp))
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.no_thanks), color = TextDim) }
+        }
     }
 }
 
