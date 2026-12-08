@@ -90,7 +90,6 @@ object AppCatalog {
             sectionName = "Reels",
             packages = listOf("com.facebook.katana"),
             kind = Kind.SHORTS_SECTION,
-            beta = true,
             // Ids are obfuscated ("(name removed)"). The full-screen viewer, both in the Reels
             // tab and when a reel is opened from the feed, is a Button described exactly "Reel"
             // (Facebook 2026-12, same in Italian and English).
