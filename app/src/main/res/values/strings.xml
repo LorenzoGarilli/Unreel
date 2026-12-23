@@ -20,11 +20,7 @@
     <string name="power_off_sub">Unreel needs the Accessibility permission.\nTap to turn it on.</string>
     <string name="power_stopped_title">Stopped by Android</string>
     <string name="power_stopped_sub">Turn Unreel off and on again in Accessibility.\nTap to open settings.</string>
-    <string name="today_none">No reels blocked yet</string>
-    <plurals name="today_summary">
-        <item quantity="one">%1$d reel blocked · %2$s saved</item>
-        <item quantity="other">%1$d reels blocked · %2$s saved</item>
-    </plurals>
+    <string name="today_none">No reels closed yet</string>
     <string name="notif_row">Tell me if Unreel stops</string>
     <string name="stats_title">Statistics</string>
     <string name="stats_time_total">Total time saved</string>
@@ -60,7 +56,7 @@
     <string name="cancel">Cancel</string>
 
     <string name="blocked_title">%1$s is blocked</string>
-    <string name="blocked_body">You decided to keep this app closed. Good call.</string>
+    <string name="blocked_body">You blocked it yourself, for a reason. Take a breath and get back to what you were doing.</string>
     <string name="blocked_saved">Time you’ve won back so far</string>
     <string name="blocked_home">Back to home</string>
     <string name="blocked_change">Open Unreel</string>
@@ -116,7 +112,7 @@
     <string name="reliability_title">Keep Unreel running</string>
     <string name="reliability_sub">Battery, autostart and recent apps</string>
     <string name="reliability_row">Stop your phone from closing Unreel</string>
-    <string name="reliability_intro">To save battery, %1$s phones can close Unreel in the background, and from then on reels are no longer blocked. These settings fix it, once.</string>
+    <string name="reliability_intro">To save battery, %1$s phones can close Unreel in the background, and from then on reels are no longer closed. These settings fix it, once.</string>
     <string name="reliability_intro_generic">Some phones close background apps to save battery. With this setting Unreel always stays on.</string>
     <string name="step_battery_title">Unrestricted battery</string>
     <string name="step_battery_desc">In App info tap Battery (or Battery saver) and choose No restrictions.</string>
@@ -127,4 +123,19 @@
     <string name="step_lock_title">Lock it in recent apps</string>
     <string name="step_lock_desc">Open recent apps, long-press Unreel’s card and tap the lock. Then “Clear all” won’t close it.</string>
     <string name="reliability_done_button">Done</string>
+    <string name="today_saved">Time saved today</string>
+    <plurals name="today_reels">
+        <item quantity="one">%1$d reel closed</item>
+        <item quantity="other">%1$d reels closed</item>
+    </plurals>
+    <plurals name="today_apps">
+        <item quantity="one">%1$d app blocked</item>
+        <item quantity="other">%1$d apps blocked</item>
+    </plurals>
+    <string name="section_apps_inactive">Your apps · blocking suspended</string>
+    <string name="loosen_title">Relax the block on %1$s?</string>
+    <string name="loosen_body">%1$s will switch to “%2$s”. If it’s just boredom, maybe you don’t really need it.</string>
+    <string name="loosen_confirm">Confirm</string>
+    <string name="section_general">General</string>
+    <string name="section_advanced">Advanced</string>
 </resources>

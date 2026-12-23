@@ -23,6 +23,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -50,6 +52,7 @@ fun AppDetailScreen(appId: String, onBack: () -> Unit) {
     val row = remember(appId) { AppRow(app, Sys.installedPackage(ctx, app)) }
     val settings by Repo.settings.collectAsState()
     val mode = settings.modeOf(app)
+    var loosen by remember { mutableStateOf<Mode?>(null) }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
         TopBar(app.name, onBack)
@@ -82,7 +85,9 @@ fun AppDetailScreen(appId: String, onBack: () -> Unit) {
                     modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)
                         .clip(RoundedCornerShape(16.dp)).background(Surface1)
                         .border(2.dp, if (selected) accent else Color.Transparent, RoundedCornerShape(16.dp))
-                        .selectable(selected = selected, role = Role.RadioButton, onClick = { Repo.setMode(app, m) })
+                        .selectable(selected = selected, role = Role.RadioButton, onClick = {
+                            if (row.pkg != null && loosens(mode, m)) loosen = m else Repo.setMode(app, m)
+                        })
                         .padding(horizontal = 8.dp, vertical = 12.dp),
                 ) {
                     RadioButton(
@@ -102,5 +107,8 @@ fun AppDetailScreen(appId: String, onBack: () -> Unit) {
             Text(stringResource(R.string.beta_note, app.sectionName), color = TextDim, fontSize = 12.sp,
                 modifier = Modifier.padding(horizontal = 4.dp))
         }
+    }
+    loosen?.let { to ->
+        LoosenDialog(app, to, onConfirm = { Repo.setMode(app, to); loosen = null }, onDismiss = { loosen = null })
     }
 }

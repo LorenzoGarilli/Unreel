@@ -169,8 +169,9 @@ class UnreelAccessibilityService : AccessibilityService() {
 
         performGlobalAction(GLOBAL_ACTION_HOME)
 
-        // One launch attempt = one block, even if the app fires many events.
-        val counted = now - (lastAppCountAt[pkg] ?: 0) > 5000
+        // Retrying the same app a few times in a row is one urge, not several hours saved:
+        // each app earns time at most once per APP_COUNT_WINDOW_MS.
+        val counted = now - (lastAppCountAt[pkg] ?: -APP_COUNT_WINDOW_MS) >= APP_COUNT_WINDOW_MS
         if (counted) {
             lastAppCountAt[pkg] = now
             Repo.recordAppBlocked()
@@ -202,6 +203,7 @@ class UnreelAccessibilityService : AccessibilityService() {
     companion object {
         /** logcat tag: `adb logcat -s Unreel`. Only ids and timings are logged, never screen text. */
         private const val TAG = "Unreel"
+        private const val APP_COUNT_WINDOW_MS = 15 * 60_000L
 
         private val _running = MutableStateFlow(false)
 

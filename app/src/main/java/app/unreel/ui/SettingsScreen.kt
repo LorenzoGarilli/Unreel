@@ -35,6 +35,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -46,7 +49,7 @@ import app.unreel.service.Diagnostics
 import kotlin.math.roundToInt
 
 private val sliderColors @Composable get() = SliderDefaults.colors(
-    thumbColor = Brand, activeTrackColor = Brand, inactiveTrackColor = Surface2,
+    thumbColor = Color.White, activeTrackColor = Good, inactiveTrackColor = Surface2,
 )
 
 @Composable
@@ -56,24 +59,7 @@ fun SettingsScreen(onBack: () -> Unit, onDiagnostics: () -> Unit, onReliability:
     var confirmReset by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
         TopBar(stringResource(R.string.settings), onBack)
-        Spacer(Modifier.height(8.dp))
-        Card {
-            Text(stringResource(R.string.estimate_title), fontWeight = FontWeight.SemiBold)
-            Text(stringResource(R.string.estimate_help), color = TextDim, fontSize = 13.sp)
-            Spacer(Modifier.height(12.dp))
-            Text(stringResource(R.string.seconds_per_reel, s.secondsPerReel))
-            Slider(
-                value = s.secondsPerReel.toFloat(),
-                onValueChange = { Repo.setSecondsPerReel((it / 5).roundToInt() * 5) },
-                valueRange = 5f..60f, steps = 10, colors = sliderColors,
-            )
-            Text(stringResource(R.string.minutes_per_app, s.minutesPerApp))
-            Slider(
-                value = s.minutesPerApp.toFloat(), onValueChange = { Repo.setMinutesPerApp(it.roundToInt()) },
-                valueRange = 1f..30f, colors = sliderColors,
-            )
-        }
-        Spacer(Modifier.height(12.dp))
+        SettingsSection(stringResource(R.string.section_general))
         Card {
             SwitchRow(stringResource(R.string.show_toast), s.showToast, { Repo.setShowToast(it) })
             SwitchRow(
@@ -82,25 +68,28 @@ fun SettingsScreen(onBack: () -> Unit, onDiagnostics: () -> Unit, onReliability:
             )
         }
         Spacer(Modifier.height(12.dp))
-        Card(modifier = Modifier.clickable(onClick = onReliability)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.reliability_title))
-                    Text(stringResource(R.string.reliability_sub), color = TextDim, fontSize = 13.sp)
-                }
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = TextDim)
-            }
+        NavCard(stringResource(R.string.reliability_title), stringResource(R.string.reliability_sub), onReliability)
+
+        SettingsSection(stringResource(R.string.section_advanced))
+        Card {
+            Text(stringResource(R.string.estimate_title), fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.estimate_help), color = TextDim, fontSize = 13.sp)
+            Spacer(Modifier.height(12.dp))
+            Text(stringResource(R.string.seconds_per_reel, s.secondsPerReel))
+            // No steps: tick marks only add noise. Values snap by rounding instead.
+            Slider(
+                value = s.secondsPerReel.toFloat(),
+                onValueChange = { Repo.setSecondsPerReel((it / 5).roundToInt() * 5) },
+                valueRange = 5f..60f, colors = sliderColors,
+            )
+            Text(stringResource(R.string.minutes_per_app, s.minutesPerApp))
+            Slider(
+                value = s.minutesPerApp.toFloat(), onValueChange = { Repo.setMinutesPerApp(it.roundToInt()) },
+                valueRange = 1f..30f, colors = sliderColors,
+            )
         }
         Spacer(Modifier.height(12.dp))
-        Card(modifier = Modifier.clickable(onClick = onDiagnostics)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.diagnostics))
-                    Text(stringResource(R.string.diagnostics_sub), color = TextDim, fontSize = 13.sp)
-                }
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = TextDim)
-            }
-        }
+        NavCard(stringResource(R.string.diagnostics), stringResource(R.string.diagnostics_sub), onDiagnostics)
         Spacer(Modifier.height(12.dp))
         OutlinedButton(onClick = { confirmReset = true }, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.reset_stats), color = Brand)
@@ -122,6 +111,28 @@ fun SettingsScreen(onBack: () -> Unit, onDiagnostics: () -> Unit, onReliability:
             dismissButton = { TextButton(onClick = { confirmReset = false }) { Text(stringResource(R.string.cancel)) } },
             containerColor = Surface1,
         )
+    }
+}
+
+@Composable
+private fun SettingsSection(title: String) {
+    Text(
+        title, color = TextDim, fontWeight = FontWeight.SemiBold, fontSize = 13.sp,
+        modifier = Modifier.padding(start = 4.dp, top = 16.dp, bottom = 8.dp).semantics { heading() },
+    )
+}
+
+/** A card that opens another screen. */
+@Composable
+private fun NavCard(title: String, subtitle: String, onClick: () -> Unit) {
+    Card(modifier = Modifier.clickable(onClick = onClick)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(title)
+                Text(subtitle, color = TextDim, fontSize = 13.sp)
+            }
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = TextDim)
+        }
     }
 }
 

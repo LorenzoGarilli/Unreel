@@ -19,12 +19,7 @@
     <string name="power_off_sub">Serve il permesso di Accessibilità.\nTocca per attivarlo.</string>
     <string name="power_stopped_title">Fermato da Android</string>
     <string name="power_stopped_sub">Spegni e riaccendi Unreel in Accessibilità.\nTocca per aprire le impostazioni.</string>
-    <string name="today_none">Ancora nessun reel bloccato</string>
-    <plurals name="today_summary">
-        <item quantity="one">%1$d reel bloccato · %2$s risparmiati</item>
-        <item quantity="many">%1$d reel bloccati · %2$s risparmiati</item>
-        <item quantity="other">%1$d reel bloccati · %2$s risparmiati</item>
-    </plurals>
+    <string name="today_none">Ancora nessun reel chiuso</string>
     <string name="notif_row">Avvisami se Unreel si ferma</string>
     <string name="stats_title">Statistiche</string>
     <string name="stats_time_total">Tempo risparmiato in totale</string>
@@ -59,7 +54,7 @@
     <string name="cancel">Annulla</string>
 
     <string name="blocked_title">%1$s è bloccata</string>
-    <string name="blocked_body">Hai deciso di tenere chiusa questa app. Ottima scelta.</string>
+    <string name="blocked_body">L’hai bloccata tu, per un motivo. Fai un respiro e torna a quello che stavi facendo.</string>
     <string name="blocked_saved">Tempo che ti sei ripreso finora</string>
     <string name="blocked_home">Torna alla Home</string>
     <string name="blocked_change">Apri Unreel</string>
@@ -115,7 +110,7 @@
     <string name="reliability_title">Tieni Unreel sempre attivo</string>
     <string name="reliability_sub">Batteria, avvio automatico e app recenti</string>
     <string name="reliability_row">Evita che il telefono fermi Unreel</string>
-    <string name="reliability_intro">Per risparmiare batteria, i telefoni %1$s possono chiudere Unreel in background: da quel momento i reel non vengono più bloccati. Bastano queste impostazioni, una volta sola.</string>
+    <string name="reliability_intro">Per risparmiare batteria, i telefoni %1$s possono chiudere Unreel in background: da quel momento i reel non vengono più chiusi. Bastano queste impostazioni, una volta sola.</string>
     <string name="reliability_intro_generic">Alcuni telefoni chiudono le app in background per risparmiare batteria. Con questa impostazione Unreel resta sempre attivo.</string>
     <string name="step_battery_title">Batteria senza restrizioni</string>
     <string name="step_battery_desc">In Info app tocca Batteria (o Risparmio batteria) e scegli Nessuna restrizione.</string>
@@ -126,4 +121,21 @@
     <string name="step_lock_title">Blocca nelle app recenti</string>
     <string name="step_lock_desc">Apri le app recenti, tieni premuta la scheda di Unreel e tocca il lucchetto. Così “Pulisci tutto” non la chiude.</string>
     <string name="reliability_done_button">Ho fatto</string>
+    <string name="today_saved">Tempo risparmiato oggi</string>
+    <plurals name="today_reels">
+        <item quantity="one">%1$d reel chiuso</item>
+        <item quantity="many">%1$d reel chiusi</item>
+        <item quantity="other">%1$d reel chiusi</item>
+    </plurals>
+    <plurals name="today_apps">
+        <item quantity="one">%1$d app bloccata</item>
+        <item quantity="many">%1$d app bloccate</item>
+        <item quantity="other">%1$d app bloccate</item>
+    </plurals>
+    <string name="section_apps_inactive">Le tue app · blocchi sospesi</string>
+    <string name="loosen_title">Allentare il blocco su %1$s?</string>
+    <string name="loosen_body">%1$s passerà a “%2$s”. Se è solo noia, forse non ti serve davvero.</string>
+    <string name="loosen_confirm">Conferma</string>
+    <string name="section_general">Generale</string>
+    <string name="section_advanced">Avanzate</string>
 </resources>

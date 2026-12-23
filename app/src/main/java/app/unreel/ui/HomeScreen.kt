@@ -5,7 +5,6 @@ import android.os.Build
 import android.text.format.DateFormat
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import java.util.Date
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -130,6 +129,14 @@ fun HomeScreen(
         else -> Power.ON
     }
     var showPause by remember { mutableStateOf(false) }
+    // A switch that relaxes a block waits for confirmation, like the pause.
+    var loosen by remember { mutableStateOf<Pair<TargetApp, Mode>?>(null) }
+    fun changeMode(row: AppRow, to: Mode) {
+        // Apps that aren't installed have nothing to protect: no need to slow you down.
+        if (row.pkg != null && loosens(settings.modeOf(row.app), to)) loosen = row.app to to
+        else Repo.setMode(row.app, to)
+    }
+    val protecting = power == Power.ON
     val rows = remember(resumeTick) { AppCatalog.apps.map { AppRow(it, Sys.installedPackage(ctx, it)) } }
     val installed = rows.filter { it.pkg != null }
     val missing = rows.filter { it.pkg == null }
@@ -187,8 +194,10 @@ fun HomeScreen(
                 )
             }
         }
-        item { SectionTitle(stringResource(R.string.section_apps)) }
-        items(installed, key = { it.app.id }) { AppListItem(it, settings, onClick = { onApp(it.app.id) }) }
+        item { SectionTitle(stringResource(if (protecting) R.string.section_apps else R.string.section_apps_inactive)) }
+        items(installed, key = { it.app.id }) { row ->
+            AppListItem(row, settings, onClick = { onApp(row.app.id) }, active = protecting, onModeChange = { changeMode(row, it) })
+        }
         if (missing.isNotEmpty()) {
             item {
                 val rot by animateFloatAsState(if (showMissing) 180f else 0f, label = "arrow")
@@ -204,7 +213,9 @@ fun HomeScreen(
                     Icon(Icons.Filled.KeyboardArrowDown, null, tint = TextDim, modifier = Modifier.rotate(rot))
                 }
             }
-            if (showMissing) items(missing, key = { it.app.id }) { AppListItem(it, settings, onClick = { onApp(it.app.id) }) }
+            if (showMissing) items(missing, key = { it.app.id }) { row ->
+                AppListItem(row, settings, onClick = { onApp(row.app.id) }, active = protecting, onModeChange = { changeMode(row, it) })
+            }
         }
     }
 
@@ -212,6 +223,13 @@ fun HomeScreen(
         DisclosureDialog(
             onAgree = { showDisclosure = false; Sys.openAccessibilitySettings(ctx) },
             onDismiss = { showDisclosure = false },
+        )
+    }
+    loosen?.let { (app, to) ->
+        LoosenDialog(
+            app, to,
+            onConfirm = { Repo.setMode(app, to); loosen = null },
+            onDismiss = { loosen = null },
         )
     }
     if (showPause) {
@@ -228,13 +246,7 @@ fun HomeScreen(
  */
 @Composable
 private fun PauseDialog(onPause: (minutes: Int) -> Unit, onDismiss: () -> Unit) {
-    var wait by remember { mutableIntStateOf(PAUSE_WAIT_SECONDS) }
-    LaunchedEffect(Unit) {
-        while (wait > 0) {
-            delay(1000)
-            wait--
-        }
-    }
+    val wait = rememberCountdown()
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.pause_title)) },
@@ -243,10 +255,7 @@ private fun PauseDialog(onPause: (minutes: Int) -> Unit, onDismiss: () -> Unit) 
                 Text(stringResource(R.string.pause_body), color = TextDim)
                 Spacer(Modifier.height(16.dp))
                 if (wait > 0) {
-                    Text(
-                        stringResource(R.string.pause_wait, wait), color = TextDim, fontSize = 13.sp,
-                        textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp),
-                    )
+                    FrictionWait(wait)
                 } else {
                     // Stacked full-width buttons: side by side they don't fit narrow dialogs.
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
@@ -265,7 +274,6 @@ private fun PauseDialog(onPause: (minutes: Int) -> Unit, onDismiss: () -> Unit) 
     )
 }
 
-private const val PAUSE_WAIT_SECONDS = 5
 private val PAUSE_OPTIONS = listOf(5 to R.string.pause_5, 15 to R.string.pause_15, 60 to R.string.pause_60)
 
 @Composable
@@ -320,11 +328,11 @@ private fun PowerButton(power: Power, pausedUntil: Long, now: Long, onClick: () 
     }
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.fillMaxWidth().padding(top = 24.dp, bottom = 20.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 12.dp),
     ) {
         Box(
             contentAlignment = Alignment.Center,
-            modifier = Modifier.size(172.dp).clip(CircleShape).background(fill)
+            modifier = Modifier.size(136.dp).clip(CircleShape).background(fill)
                 .border(BorderStroke(3.dp, accent.copy(alpha = 0.8f)), CircleShape)
                 .clickable(role = Role.Button) {
                     haptics.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -332,9 +340,9 @@ private fun PowerButton(power: Power, pausedUntil: Long, now: Long, onClick: () 
                 }
                 .semantics { contentDescription = "$title. $subtitle" },
         ) {
-            PowerGlyph(accent, Modifier.size(64.dp))
+            PowerGlyph(accent, Modifier.size(52.dp))
         }
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(14.dp))
         Text(title, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = if (power == Power.PAUSED) Color.White else accent)
         Spacer(Modifier.height(4.dp))
         Text(subtitle, color = TextDim, fontSize = 14.sp, textAlign = TextAlign.Center)
@@ -378,14 +386,23 @@ private fun TodayRow(today: DayStat?, onClick: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Surface1)
-            .clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 14.dp),
+            .clickable(onClick = onClick).padding(horizontal = 18.dp, vertical = 16.dp),
     ) {
         Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.today), color = TextDim, fontSize = 13.sp)
+            Text(stringResource(R.string.today_saved), color = TextDim, fontSize = 13.sp)
             Text(
-                if (reels + apps == 0) stringResource(R.string.today_none)
-                else pluralStringResource(R.plurals.today_summary, reels, reels, formatDuration(today?.seconds ?: 0)),
-                fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
+                formatDuration(today?.seconds ?: 0), fontSize = 30.sp, fontWeight = FontWeight.Black,
+                color = if (reels + apps == 0) TextDim else Good,
+            )
+            Text(
+                when {
+                    reels + apps == 0 -> stringResource(R.string.today_none)
+                    // Say where the minutes come from: blocked app launches count much more than reels.
+                    apps == 0 -> pluralStringResource(R.plurals.today_reels, reels, reels)
+                    else -> pluralStringResource(R.plurals.today_reels, reels, reels) + " · " +
+                        pluralStringResource(R.plurals.today_apps, apps, apps)
+                },
+                color = TextDim, fontSize = 13.sp,
             )
         }
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = stringResource(R.string.stats_title), tint = TextDim)
@@ -470,7 +487,14 @@ fun stateLabel(app: TargetApp, mode: Mode): String = when {
  * With [onClick] null it is a non-interactive preview (onboarding).
  */
 @Composable
-fun AppListItem(row: AppRow, settings: Settings, onClick: (() -> Unit)?) {
+fun AppListItem(
+    row: AppRow,
+    settings: Settings,
+    onClick: (() -> Unit)?,
+    /** False while protection is off or paused: the chosen modes are shown, but greyed out. */
+    active: Boolean = true,
+    onModeChange: (Mode) -> Unit = { Repo.setMode(row.app, it) },
+) {
     val app = row.app
     val mode = settings.modeOf(app)
     val interactive = onClick != null
@@ -493,17 +517,17 @@ fun AppListItem(row: AppRow, settings: Settings, onClick: (() -> Unit)?) {
             }
             Text(
                 stateLabel(app, mode), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                color = when (mode) { Mode.BLOCKED -> Brand; Mode.NO_REELS -> Good; else -> TextDim },
+                color = if (!active) TextDim else when (mode) { Mode.BLOCKED -> Brand; Mode.NO_REELS -> Good; else -> TextDim },
             )
         }
         Switch(
             checked = mode != Mode.FREE,
             onCheckedChange = if (!interactive) null else { on ->
                 val blockMode = if (app.kind == Kind.SHORT_FORM_ONLY) Mode.BLOCKED else Mode.NO_REELS
-                Repo.setMode(app, if (on) blockMode else Mode.FREE)
+                onModeChange(if (on) blockMode else Mode.FREE)
             },
             colors = SwitchDefaults.colors(
-                checkedTrackColor = if (mode == Mode.BLOCKED) Brand else Good,
+                checkedTrackColor = if (!active) TextDim.copy(alpha = 0.45f) else if (mode == Mode.BLOCKED) Brand else Good,
                 checkedThumbColor = Color.White,
             ),
         )

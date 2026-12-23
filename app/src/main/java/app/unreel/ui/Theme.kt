@@ -31,8 +31,9 @@ val Good = Color(0xFF3DDC97)
 fun UnreelTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = darkColorScheme(
-            primary = Brand,
-            onPrimary = Color.White,
+            // Primary actions are neutral: red means "off" or "blocked", green means "protected".
+            primary = Color.White,
+            onPrimary = Bg,
             secondary = Good,
             background = Bg,
             surface = Surface1,

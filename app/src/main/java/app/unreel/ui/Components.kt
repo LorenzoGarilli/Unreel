@@ -91,7 +91,7 @@ fun SwitchRow(title: String, checked: Boolean, onChange: (Boolean) -> Unit, subt
             Text(title)
             if (subtitle != null) Text(subtitle, color = TextDim, fontSize = 13.sp)
         }
-        Switch(checked = checked, onCheckedChange = null, colors = SwitchDefaults.colors(checkedTrackColor = Brand))
+        Switch(checked = checked, onCheckedChange = null, colors = SwitchDefaults.colors(checkedTrackColor = Good, checkedThumbColor = Color.White))
     }
 }
 

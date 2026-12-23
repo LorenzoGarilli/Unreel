@@ -123,11 +123,21 @@ class ScreenshotTour {
         shot("04_apps_more")
 
         compose.onNode(hasScrollAction()).performScrollToIndex(0)
-        compose.onNodeWithText("Oggi").performClick()
+        compose.onNodeWithText("Tempo risparmiato oggi").performClick()
         shot("05_stats")
         Espresso.pressBack()
         compose.onNodeWithText("YouTube").performClick()
         shot("05b_app_detail")
+        // Relaxing a block asks for confirmation after a short wait, like the pause.
+        compose.onNodeWithText("Libera").performClick()
+        compose.mainClock.autoAdvance = false
+        compose.mainClock.advanceTimeBy(2_500)
+        shot("05c_loosen_wait")
+        compose.mainClock.advanceTimeBy(8_000)
+        shot("05d_loosen_confirm")
+        compose.mainClock.autoAdvance = true
+        compose.onNodeWithText("Annulla").performClick()
+        compose.waitForIdle()  // let the dialog close, or Back would only dismiss it
         Espresso.pressBack()
 
         compose.onNodeWithContentDescription("Impostazioni").performClick()
